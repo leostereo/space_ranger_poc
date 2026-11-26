@@ -11,3 +11,13 @@ export type MaterialAssetKey =
   | "solid-obstacle"
   | "breakable-obstacle"
   | "arena-floor";
+
+export type SoundAssetKey =
+  | "explosion-1"
+  | "explosion-2"
+  | "impact-1"
+  | "impact-2"
+  | "laser-1"
+  | "laser-2"
+  | "laser-3"
+  | "laser-4";
