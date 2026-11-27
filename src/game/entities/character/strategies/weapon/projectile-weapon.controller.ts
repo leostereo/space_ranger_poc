@@ -249,6 +249,12 @@ export class ProjectileWeaponController implements IWeaponController {
         // Asignamos la velocidad combinada final única para esta entidad bala
         free.customSpeed = this.config.projectileSpeed + addedSpeed;
 
+        EventManager.emit(GameEvents.ProjectileFired, {
+            origin: origin.clone(),
+            direction: direction.clone(),
+            sourceId: this.options.sourceId,
+        });
+
         this._triggerFlash();
     }
 

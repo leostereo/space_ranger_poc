@@ -4,7 +4,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { AbstractMesh } from "@babylonjs/core/Meshes/abstractMesh";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import { EventSubscriber } from "@/game/services/event-subscriber"; // O tu path correcto de EventSubscriber
-import { GameEvents, type ProjectileHitPayload } from "@/game/services/event-manager";
+import { EventManager, GameEvents, type ProjectileHitPayload } from "@/game/services/event-manager";
 import { AssetRegistry } from "@/game/assets/asset-registry";
 import { NavigationService } from "@/game/navigation/navigation-service";
 import { EnemySpawn, EnemySpawns, EnemyType } from "@/game/levels/level-definition";
@@ -224,9 +224,18 @@ export class EnemiesManager extends EventSubscriber {
     if (this.paused || this.disposed) {
       return;
     }
-    // if (hit.sourceId !== undefined) {
-    //   return; 
-    // }
-    this.enemies.find((enemy) => enemy.ownsMesh(hit.mesh))?.takeHit(hit);
+
+   const enemy = this.enemies.find((e) => e.ownsMesh(hit.mesh));
+   if (!enemy) return;
+
+   const wasAlive = enemy.isAlive;
+   enemy.takeHit(hit);
+
+   if (wasAlive && !enemy.isAlive) {
+     EventManager.emit(GameEvents.SomeExplosion, {
+       position: hit.point.clone(),
+       source: enemy.type,
+     });
+   }
   }
 }

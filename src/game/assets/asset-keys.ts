@@ -16,6 +16,7 @@ export type SoundAssetKey =
   | "block_destroyed_1"
   | "kamikaze_being_hit_1"
   | "kamikaze_explosion_1"
+  | "kamikaze_falling_1"
   | "player_laser_shoot_1"
   | "projectile_wall_impact_1"
   | "static_drone_explosion_hit_1"

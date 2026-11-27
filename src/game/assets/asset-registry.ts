@@ -35,6 +35,7 @@ export class AssetRegistry {
   private readonly animationGroups = new Map<MeshAssetKey, readonly AnimationGroup[]>();
   private characterAnimations: CharacterAnimationSet | null = null;
   private readonly sounds = new Map<SoundAssetKey, Sound>();
+  private readonly soundBuffers = new Map<SoundAssetKey, ArrayBuffer>();
 
   registerTexture(key: TextureAssetKey, texture: Texture): void {
     this.textures.set(key, texture);
@@ -127,17 +128,24 @@ export class AssetRegistry {
     };
   }
 
-  public registerSound(key: SoundAssetKey, sound: Sound): void {
+  public registerSound(key: SoundAssetKey, sound: Sound, buffer?: ArrayBuffer): void {
     this.sounds.set(key, sound);
+    if (buffer) {
+      this.soundBuffers.set(key, buffer);
+    }
   }
 
-public getSound(key: SoundAssetKey): Sound {
-  const sound = this.sounds.get(key);
-  if (!sound) {
-    throw new Error(`[AssetRegistry] Sound asset not registered: "${key}"`);
+  public getSound(key: SoundAssetKey): Sound {
+    const sound = this.sounds.get(key);
+    if (!sound) {
+      throw new Error(`[AssetRegistry] Sound asset not registered: "${key}"`);
+    }
+    return sound;
   }
-  return sound;
-}
+
+  public getSoundBuffer(key: SoundAssetKey): ArrayBuffer | undefined {
+    return this.soundBuffers.get(key);
+  }
 
   dispose(): void {
     this.animationGroups.forEach((groups) => groups.forEach((group) => group.dispose()));
@@ -152,10 +160,11 @@ public getSound(key: SoundAssetKey): Sound {
     this.materials.clear();
     this.images.clear();
     this.characterAnimations = null; // sus clips son los mismos de animationGroups (ya liberados)
-        for (const sound of this.sounds.values()) {
+    for (const sound of this.sounds.values()) {
       sound.dispose();
     }
     this.sounds.clear();
+    this.soundBuffers.clear();
   }
 
   private require<T>(value: T | undefined, kind: string, key: string): T {

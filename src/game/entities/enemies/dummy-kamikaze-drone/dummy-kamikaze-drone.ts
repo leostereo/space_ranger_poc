@@ -122,6 +122,13 @@ export class DummyKamikazeDrone extends DroneBase {
           console.log(`[DummyKamikazeDrone] ${this.id} herido. Humo de propulsor encendido.`);
         }
 
+        EventManager.emit(GameEvents.LoopStart, {
+          id: `${this.id}_falling`,
+          group: "kamikaze_falling",
+          volume: 0.9,
+          loops: 0
+        });
+
         this._smokeTrail = new DroneSmokeTrail(deps.scene, this.visual, deps.registry.getTexture("flare"));
 
       }
@@ -394,15 +401,24 @@ export class DummyKamikazeDrone extends DroneBase {
       instance: this.debugConeMesh
     });
   }
+
   private releaseDebug(): void {
     this.volumeDebug?.dispose();
     this.volumeDebug = null;
     this.debugConeMesh?.dispose();
     this.debugConeMesh = null;
   }
+
   protected override onDestroyed(): void {
     if (this.root && !this.root.isDisposed()) {
       ExplosionFX.spawn(this.root.position);
+      EventManager.emit(GameEvents.LoopStop, {
+        id: `${this.id}_falling`,
+      });
+      EventManager.emit(GameEvents.SomeExplosion, {
+        position: this.root.position.clone(),
+        source: "kamikaze",
+      });
     }
     if (this._smokeTrail) {
       this._smokeTrail.stop();
@@ -411,6 +427,7 @@ export class DummyKamikazeDrone extends DroneBase {
     this.releaseDebug();
     super.onDestroyed();
   }
+
   protected override onDispose(): void {
     this.fsm.dispose();
     this.releaseDebug(); super.onDispose();

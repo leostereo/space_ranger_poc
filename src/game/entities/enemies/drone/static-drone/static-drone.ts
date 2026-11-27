@@ -84,7 +84,7 @@ export class StaticDrone extends DroneBase {
         }
       },
       onEnterExploding: () => {
-        this.destroy(); // Explota en el lugar sin caída libre
+        this.destroy(); 
       },
     });
 
