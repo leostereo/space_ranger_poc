@@ -276,8 +276,6 @@ export class StaticDrone extends DroneBase {
     }
   }
 
-
-
   private canSeePlayer(playerPos: Vector3): boolean {
     const origin = this.root.position;
 

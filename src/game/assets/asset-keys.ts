@@ -13,11 +13,10 @@ export type MaterialAssetKey =
   | "arena-floor";
 
 export type SoundAssetKey =
-  | "explosion-1"
-  | "explosion-2"
-  | "impact-1"
-  | "impact-2"
-  | "laser-1"
-  | "laser-2"
-  | "laser-3"
-  | "laser-4";
+  | "block_destroyed_1"
+  | "kamikaze_being_hit_1"
+  | "kamikaze_explosion_1"
+  | "player_laser_shoot_1"
+  | "projectile_wall_impact_1"
+  | "static_drone_explosion_hit_1"
+  | "static_drone_laser_shoot_1";

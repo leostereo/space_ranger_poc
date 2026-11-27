@@ -26,6 +26,7 @@ import { InputHub } from "./core/input/input-hub";
 import { KeyboardSource } from "./core/input/keyboard-source";
 import { GamepadSource } from "./core/input/gamepad-source";
 import { DEFAULT_GAMEPAD_BINDINGS } from "./core/input/gamepad-bindings";
+import { SoundService } from "./services/sound-service";
 
 /** Raíz de composición del juego: arma el contexto, los servicios, la GameFsm y sus estados. */
 export class Game {
@@ -35,6 +36,7 @@ export class Game {
   private readonly gamepad: GamepadSource;
   private readonly hotkeys: HotkeyService;
   private readonly assets: AssetRegistry;
+  private readonly soundService: SoundService;
   private readonly assetLoader: AssetLoader;
   private readonly levels: LevelRepository;
   private readonly levelSession: LevelSession;
@@ -45,6 +47,7 @@ export class Game {
 
   constructor(scene: Scene, engine: AbstractEngine, canvas: HTMLCanvasElement) {
     this.assets = new AssetRegistry();
+    this.soundService = new SoundService(this.assets);
     this.gamepad = new GamepadSource(DEFAULT_GAMEPAD_BINDINGS);
     this.inputHub = new InputHub([new KeyboardSource(DEFAULT_KEY_BINDINGS), this.gamepad]);
     const context: GameContext = { scene, engine, canvas, assets: this.assets, input: this.inputHub };
@@ -61,11 +64,11 @@ export class Game {
     this.levelLoader = new LevelLoader(scene,this.assets);
     this.fsm = new GameFsm(context);
     this.fsm.register(
-      new SplashState(this.screens, this.input, this.fsm),
-      new AssetsLoadingState(this.screens, this.input, this.assetLoader, this.assets, this.fsm),
-      new LevelSetupState(this.screens, this.levels, this.levelLoader, this.levelSession, this.fsm),
+      new SplashState(this.screens, this.input, this.fsm,this.soundService),
+      new AssetsLoadingState(this.screens, this.input, this.assetLoader, this.assets, this.fsm,this.soundService),
+      new LevelSetupState(this.screens, this.levels, this.levelLoader, this.levelSession, this.fsm,this.soundService),
       new PlayingState(this.hotkeys, this.levelSession, this.fsm),
-      new PausedState(this.screens, this.hotkeys, this.levelSession, this.fsm),
+      new PausedState(this.screens, this.hotkeys, this.levelSession, this.fsm,this.soundService),
       new GameOverState(this.screens, this.input, this.levelSession, this.fsm),
       new LevelClearedState(this.screens, this.input, this.levelSession, this.levels, this.fsm),
       new GameFinishedState(this.screens, this.input, this.levels, this.fsm),
@@ -91,6 +94,7 @@ export class Game {
     this.levelSession.end();
     this.levelLoader.dispose();
     this.assetLoader.dispose();
+    this.soundService.dispose();
     this.assets.dispose();
     this.hotkeys.dispose();
     this.input.dispose();

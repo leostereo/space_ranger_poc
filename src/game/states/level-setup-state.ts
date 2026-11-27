@@ -12,6 +12,7 @@ import type { ScreenManager } from "../ui/screens/screen-manager";
 import { createEnemiesManager } from "../entities/enemies/enemy-factory";
 import { VolumePointSampler } from "../navigation/volume-point-sampler";
 import { Skybox } from "../levels/skybox";
+import { SoundService } from "../services/sound-service";
 
 const PHASE_LABELS: Record<LevelLoadPhase, string> = {
   downloading: "Downloading map",
@@ -38,6 +39,7 @@ export class LevelSetupState implements GameState {
     private readonly loader: LevelLoader,
     private readonly session: LevelSession,
     private readonly transitioner: GameStateTransitioner,
+    private soundService: SoundService
   ) {}
 
   async enter(context: GameContext): Promise<void> {
@@ -83,6 +85,10 @@ export class LevelSetupState implements GameState {
         character.dispose();
         return;
       }
+
+      this.soundService.setListenerProvider(() => character.position);
+      scope.register({ dispose: () => this.soundService.clearListenerProvider() });
+
       scope.register(character); 
       
       const navigation = scope.register(new VolumePointSampler()); 

@@ -2,6 +2,7 @@ import type { HotkeyService } from "../core/input/hotkey-service";
 import type { GameState, GameStateTransitioner } from "../fsm/game-state";
 import type { LevelSession } from "../levels/level-session";
 import { PauseScreen } from "../screens/pause-screen";
+import { SoundService } from "../services/sound-service";
 import type { ScreenManager } from "../ui/screens/screen-manager";
 
 const RESUME_HOTKEYS = ["Escape", "KeyP"] as const;
@@ -18,6 +19,7 @@ export class PausedState implements GameState {
     private readonly hotkeys: HotkeyService,
     private readonly session: LevelSession,
     private readonly transitioner: GameStateTransitioner,
+    private soundService: SoundService
   ) {}
 
   enter(): void {
@@ -33,11 +35,13 @@ export class PausedState implements GameState {
         }),
       );
     }
+    this.soundService.pauseAll();
   }
 
   exit(): void {
     this.cleanups.forEach((cleanup) => cleanup());
     this.cleanups.length = 0;
     this.screens.hide(this.screen);
+    this.soundService.resumeAll();
   }
 }

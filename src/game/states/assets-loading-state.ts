@@ -4,6 +4,7 @@ import type { AnyInputService } from "../core/input/any-input-service";
 import type { GameState, GameStateTransitioner } from "../fsm/game-state";
 import { ControlsScreen } from "../screens/controls-screen";
 import { LoadingScreen } from "../screens/loading-screen";
+import { SoundService } from "../services/sound-service";
 import type { ScreenManager } from "../ui/screens/screen-manager";
 
 /**
@@ -27,6 +28,7 @@ export class AssetsLoadingState implements GameState {
     private readonly loader: AssetLoader,
     private readonly assets: AssetRegistry,
     private readonly transitioner: GameStateTransitioner,
+    private soundService: SoundService
   ) {}
 
   async enter(): Promise<void> {
@@ -71,5 +73,6 @@ export class AssetsLoadingState implements GameState {
     if (this.controlsScreen) {
       this.screens.hide(this.controlsScreen);
     }
+    this.soundService.unlockAudio();
   }
 }

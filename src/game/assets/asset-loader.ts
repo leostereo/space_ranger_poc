@@ -27,14 +27,13 @@ const CHARACTER_MODEL_FILE = "skater_ver15.glb";
 const GLTF_ROOT_NODE_NAME = "__root__";
 
 const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
-  "explosion-1": "/sounds/explosion1.mp3",
-  "explosion-2": "/sounds/explosion2.mp3",
-  "impact-1": "/sounds/impact1.mp3",
-  "impact-2": "/sounds/impact2.mp3",
-  "laser-1": "/sounds/laser.mp3",
-  "laser-2": "/sounds/laser2.mp3",
-  "laser-3": "/sounds/laser3.mp3",
-  "laser-4": "/sounds/laser4.mp3",
+  "block_destroyed_1": "/sounds/block_destroyed_1.mp3",
+  "kamikaze_being_hit_1": "/sounds/kamikaze_being_hit_1.mp3",
+  "kamikaze_explosion_1": "/sounds/kamikaze_explosion_1.mp3",
+  "player_laser_shoot_1": "/sounds/player_laser_shoot_1.mp3",
+  "projectile_wall_impact_1": "/sounds/projectile_wall_impact_1.mp3",
+  "static_drone_explosion_hit_1": "/sounds/static_drone_explosion_hit_1.mp3",
+  "static_drone_laser_shoot_1": "/sounds/static_drone_laser_shoot_1.mp3",
 };
 
 export interface AssetLoaderEventMap {
@@ -114,7 +113,7 @@ export class AssetLoader {
         task.onSuccess = (completedTask) => {
           const sound = new Sound(
             key,
-            completedTask.data, // ArrayBuffer descargado por AssetsManager
+            completedTask.data,
             this.scene,
             null,
             {
