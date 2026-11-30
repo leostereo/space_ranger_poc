@@ -26,17 +26,19 @@ const CHARACTER_MODEL_FILE = "skater_ver15.glb";
 /** Nombre del nodo raíz que el loader de glTF crea alrededor de cada GLB. */
 const GLTF_ROOT_NODE_NAME = "__root__";
 
+const BASE = import.meta.env.BASE_URL;
+
 const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
-  "block_destroyed_1": "/sounds/block_destroyed_1.mp3",
-  "kamikaze_being_hit_1": "/sounds/kamikaze_being_hit_1.mp3",
-  "kamikaze_explosion_1": "/sounds/kamikaze_explosion_1.mp3",
-  "player_laser_shoot_1": "/sounds/player_laser_shoot_1.mp3",
-  "projectile_wall_impact_1": "/sounds/projectile_wall_impact_1.mp3",
-  "static_drone_explosion_hit_1": "/sounds/static_drone_explosion_hit_1.mp3",
-  "static_drone_laser_shoot_1": "/sounds/static_drone_laser_shoot_1.mp3",
-  "kamikaze_falling_1": "/sounds/kamikaze_falling_1.mp3",
-  "kamikaze_chasing_alarm_1": "/sounds/kamikaze_chasing_alarm_1.mp3",
-  "thruster_cruising": "/sounds/thruster_cruising.mp3",
+  "block_destroyed_1": `${BASE}sounds/block_destroyed_1.mp3`,
+  "kamikaze_being_hit_1": `${BASE}sounds/kamikaze_being_hit_1.mp3`,
+  "kamikaze_chasing_alarm_1": `${BASE}sounds/kamikaze_chasing_alarm_1.mp3`,
+  "kamikaze_explosion_1": `${BASE}sounds/kamikaze_explosion_1.mp3`,
+  "kamikaze_falling_1": `${BASE}sounds/kamikaze_falling_1.mp3`,
+  "player_laser_shoot_1": `${BASE}sounds/player_laser_shoot_1.mp3`,
+  "projectile_wall_impact_1": `${BASE}sounds/projectile_wall_impact_1.mp3`,
+  "static_drone_explosion_hit_1": `${BASE}sounds/static_drone_explosion_hit_1.mp3`,
+  "static_drone_laser_shoot_1": `${BASE}sounds/static_drone_laser_shoot_1.mp3`,
+  "thruster_cruising": `${BASE}sounds/thruster_cruising.mp3`,
 };
 
 export interface AssetLoaderEventMap {
