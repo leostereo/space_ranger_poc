@@ -16,7 +16,8 @@ export interface DummyKamikazeFsmCallbacks {
   readonly onEnterCharging: () => void;
   readonly onEnterReturning: () => void;
   readonly onEnterExploding: () => void;
-  readonly onEnterShooted: () => void; 
+  readonly onEnterShooted: () => void;
+  readonly onExitChasing?: () => void; 
 }
 
 /**
@@ -62,6 +63,13 @@ export class DummyKamikazeFsm {
   /** Cambia el estado activo y dispara la lógica de entrada correspondiente. */
   public transitionTo(newState: DummyKamikazeState): void {
     if (this._state === newState) return;
+
+    if (this._state === "Chasing") {
+      this.callbacks.onExitChasing?.();
+    }
+
+    this._state = newState;
+    this._stateTimer = 0;
 
     if (import.meta.env.DEV) {
       console.info(`[DummyKamikazeFsm] Transición: ${this._state} -> ${newState}`);

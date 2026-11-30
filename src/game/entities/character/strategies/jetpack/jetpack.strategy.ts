@@ -10,6 +10,7 @@ import { JetpackAnimationController } from "./jetpack.animation.controller";
 import { AbstractMesh, Mesh, Scene, TransformNode } from "@babylonjs/core";
 import { ProjectileWeaponController } from "../weapon/projectile-weapon.controller";
 import type { Texture } from "@babylonjs/core/Materials/Textures/texture";
+import { SoundService } from "@/game/services/sound-service";
 
 export interface JetpackStrategyResult {
   strategy: IVehicleStrategy;
@@ -24,9 +25,10 @@ export async function buildJetpackStrategy(
   characterAnimations: CharacterAnimationSet | null,
   weaponMuzzle: TransformNode,
   thrusterGroup: TransformNode,
-  thrusterLeftNozzle: TransformNode, // CAMBIADO
-  thrusterRightNozzle: TransformNode, // CAMBIADO
+  thrusterLeftNozzle: TransformNode,
+  thrusterRightNozzle: TransformNode,
   flareTexture: Texture,
+  soundService: SoundService,
 ): Promise<JetpackStrategyResult> {
   const physics = new JetpackPhysicsController(
     scene,
@@ -51,6 +53,9 @@ export async function buildJetpackStrategy(
     }
   );
 
+  const thrusterAudio = soundService.createThrusterAudio("thruster_cruising");
+  thrusterAudio.setState("idle");
+
   const strategy: IVehicleStrategy = {
     physics,
     input: inputController,
@@ -60,8 +65,28 @@ export async function buildJetpackStrategy(
       physics.tick(dt);
       animation.tick();
       weapon.tick(dt);
+
+      if (characterFsm.getState() === "Dead") {
+        thrusterAudio.setState("off");
+      } else {
+        const cur = input.current;
+        const isAscending = Boolean((cur as any).up); // Barra espaciadora (subida vertical)
+        const isMoving = cur.forward || cur.backward || cur.left || cur.right || cur.cruise;
+
+        if (isAscending) {
+          thrusterAudio.setState("boost");
+        } else if (isMoving) {
+          thrusterAudio.setState("accelerating");
+        } else {
+          thrusterAudio.setState("idle");
+        }
+      }
+
+      thrusterAudio.update(dt);
+
     },
     dispose() {
+      thrusterAudio.dispose();
       physics.dispose();
       inputController.dispose();
       animation.dispose();

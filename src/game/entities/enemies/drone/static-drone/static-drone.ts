@@ -84,7 +84,7 @@ export class StaticDrone extends DroneBase {
         }
       },
       onEnterExploding: () => {
-        this.destroy(); // Explota en el lugar sin caída libre
+        this.destroy(); 
       },
     });
 
@@ -275,8 +275,6 @@ export class StaticDrone extends DroneBase {
       this.muzzle.computeWorldMatrix(true);
     }
   }
-
-
 
   private canSeePlayer(playerPos: Vector3): boolean {
     const origin = this.root.position;

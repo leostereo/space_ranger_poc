@@ -99,6 +99,10 @@ export class EntitiesController {
 
     if (meta.hitsRemaining <= 0) {
       meta.isDestroyed = true;
+      EventManager.emit(GameEvents.SomeExplosion, {
+        position: hit.mesh.getAbsolutePosition().clone(),
+        source: "block",
+      });
       const aggregate = this.physicsBodies?.get(hit.mesh as Mesh);
       meta.destroy(aggregate);
     }

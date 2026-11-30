@@ -7,9 +7,31 @@ export const GameEvents = {
   PlayerDamaged: "player_damaged",
   PlayerDied: "player_died",
   ProjectileHit: "projectile_hit",
-  KamikazeImpact: "KamikazeImpact"
-
+  KamikazeImpact: "KamikazeImpact",
+  ProjectileFired: "projectile_fired",
+  SomeExplosion: "some_explosion",
+  LoopStart: "loop_start",
+  LoopStop: "loop_stop",
 } as const;
+export interface LoopStartPayload {
+  id: string; // Ej: `${this.id}_falling` o `${this.id}_chasing`
+  group: string; // Ej: "kamikaze_falling"
+  volume?: number;
+  loops?: number;
+}
+export interface LoopStopPayload {
+  id: string;
+}
+export interface GenericSoundPayload {
+  position: Vector3;
+  source?: string; // Opcional: "kamikaze", "static_drone", "block", etc.
+}
+
+export interface ProjectileFiredPayload {
+  origin: Vector3;
+  direction: Vector3;
+  sourceId?: string;
+}
 
 export interface PlayerShootedPayload {
   damage: number;
@@ -45,6 +67,10 @@ export interface GameEventMap {
   [GameEvents.PlayerDied]: Record<string, never>;
   [GameEvents.ProjectileHit]: ProjectileHitPayload;
   [GameEvents.KamikazeImpact]: KamikazeImpactPayload;
+  [GameEvents.ProjectileFired]: ProjectileFiredPayload;
+  [GameEvents.SomeExplosion]: GenericSoundPayload;
+  [GameEvents.LoopStart]: LoopStartPayload;
+  [GameEvents.LoopStop]: LoopStopPayload;
 }
 
 export type GameEventName = keyof GameEventMap;

@@ -50,6 +50,7 @@ class App {
         const webgpu = new WebGPUEngine(this.canvas, {
           adaptToDeviceRatio: templateConfig.rendering.engine.adaptToDeviceRatio,
           antialias: templateConfig.rendering.engine.antialias,
+          audioEngine: true,
         });
         await webgpu.initAsync();
         return webgpu;
@@ -64,6 +65,7 @@ class App {
       stencil: templateConfig.rendering.engine.stencil,
       disableWebGL2Support: templateConfig.rendering.engine.disableWebGL2Support,
       adaptToDeviceRatio: templateConfig.rendering.engine.adaptToDeviceRatio,
+      audioEngine: true,
     });
   }
 

@@ -13,6 +13,11 @@ import { createStaticDroneAccentMaterial, createStaticDroneBodyMaterial } from "
 import type { AssetRegistry } from "./asset-registry";
 import { createArenaFloorMaterial, createBreakableObstacleMaterial, createSolidObstacleMaterial } from "./materials/level-materials-factory";
 
+import "@babylonjs/core/Audio/audioSceneComponent";
+import "@babylonjs/core/Audio/audioEngine";
+import { Sound } from "@babylonjs/core/Audio/sound";
+import type { SoundAssetKey } from "./asset-keys";
+
 const FLARE_TEXTURE_URL = "texture/flare.png";
 const KEYMAP_IMAGE_URL = "images/keymap.jpg";
 const CHARACTER_MODEL_ROOT_URL = "model/";
@@ -20,6 +25,19 @@ const CHARACTER_MODEL_FILE = "skater_ver15.glb";
 
 /** Nombre del nodo raíz que el loader de glTF crea alrededor de cada GLB. */
 const GLTF_ROOT_NODE_NAME = "__root__";
+
+const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
+  "block_destroyed_1": "/sounds/block_destroyed_1.mp3",
+  "kamikaze_being_hit_1": "/sounds/kamikaze_being_hit_1.mp3",
+  "kamikaze_explosion_1": "/sounds/kamikaze_explosion_1.mp3",
+  "player_laser_shoot_1": "/sounds/player_laser_shoot_1.mp3",
+  "projectile_wall_impact_1": "/sounds/projectile_wall_impact_1.mp3",
+  "static_drone_explosion_hit_1": "/sounds/static_drone_explosion_hit_1.mp3",
+  "static_drone_laser_shoot_1": "/sounds/static_drone_laser_shoot_1.mp3",
+  "kamikaze_falling_1": "/sounds/kamikaze_falling_1.mp3",
+  "kamikaze_chasing_alarm_1": "/sounds/kamikaze_chasing_alarm_1.mp3",
+  "thruster_cruising": "/sounds/thruster_cruising.mp3",
+};
 
 export interface AssetLoaderEventMap {
   progressChanged: { finishedTasks: number; totalTasks: number; fraction: number; lastTaskName: string };
@@ -36,7 +54,7 @@ export class AssetLoader {
   constructor(
     private readonly scene: Scene,
     private readonly registry: AssetRegistry,
-  ) {}
+  ) { }
 
   /**
    * Carga una sola vez: las llamadas siguientes (ej: al volver al splash desde el estado 8)
@@ -91,6 +109,28 @@ export class AssetLoader {
       };
       modelTask.onError = (task, message) => fail(task.name, message ?? "unknown error");
 
+      //sounds
+      for (const [key, url] of Object.entries(SOUND_MANIFEST) as [SoundAssetKey, string][]) {
+        const task = manager.addBinaryFileTask(`sound-${key}`, url);
+
+        task.onSuccess = (completedTask) => {
+          const bufferCopy = (completedTask.data as ArrayBuffer).slice(0);
+
+          const sound = new Sound(
+            key,
+            completedTask.data,
+            this.scene,
+            null,
+            {
+              autoplay: false,
+              loop: false,
+            }
+          );
+          this.registry.registerSound(key, sound, bufferCopy);
+        };
+      }
+      //endsound
+      
       manager.onProgress = (remainingCount, totalCount, lastFinishedTask) => {
         const finishedTasks = totalCount - remainingCount;
         this.events.emit("progressChanged", {
@@ -119,6 +159,7 @@ export class AssetLoader {
           this.registry.registerMaterial("solid-obstacle", createSolidObstacleMaterial(this.scene));
           this.registry.registerMaterial("breakable-obstacle", createBreakableObstacleMaterial(this.scene));
           this.registry.registerMaterial("arena-floor", createArenaFloorMaterial(this.scene));
+
         } catch (error) {
           reject(error);
           return;

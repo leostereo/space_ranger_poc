@@ -90,6 +90,16 @@ export class DummyKamikazeDrone extends DroneBase {
         this.loseTargetTimer = 0;
         this.collisionPayload = null;
         this.movement.setSpeedMultiplier(3.5);
+        EventManager.emit(GameEvents.LoopStart, {
+          id: `${this.id}_chasing`,
+          group: "kamikaze_chasing_alarm",
+          volume: 0.85,
+        });
+      },
+      onExitChasing: () => {
+        EventManager.emit(GameEvents.LoopStop, {
+          id: `${this.id}_chasing`,
+        });
       },
       onEnterCharging: () => {
         this.fsm.setStateTimer(0.4);
@@ -121,6 +131,13 @@ export class DummyKamikazeDrone extends DroneBase {
         if (import.meta.env.DEV) {
           console.log(`[DummyKamikazeDrone] ${this.id} herido. Humo de propulsor encendido.`);
         }
+
+        EventManager.emit(GameEvents.LoopStart, {
+          id: `${this.id}_falling`,
+          group: "kamikaze_falling",
+          volume: 0.9,
+          loops: 0
+        });
 
         this._smokeTrail = new DroneSmokeTrail(deps.scene, this.visual, deps.registry.getTexture("flare"));
 
@@ -394,15 +411,24 @@ export class DummyKamikazeDrone extends DroneBase {
       instance: this.debugConeMesh
     });
   }
+
   private releaseDebug(): void {
     this.volumeDebug?.dispose();
     this.volumeDebug = null;
     this.debugConeMesh?.dispose();
     this.debugConeMesh = null;
   }
+
   protected override onDestroyed(): void {
     if (this.root && !this.root.isDisposed()) {
       ExplosionFX.spawn(this.root.position);
+      EventManager.emit(GameEvents.LoopStop, {
+        id: `${this.id}_falling`,
+      });
+      EventManager.emit(GameEvents.SomeExplosion, {
+        position: this.root.position.clone(),
+        source: "kamikaze",
+      });
     }
     if (this._smokeTrail) {
       this._smokeTrail.stop();
@@ -411,7 +437,14 @@ export class DummyKamikazeDrone extends DroneBase {
     this.releaseDebug();
     super.onDestroyed();
   }
+
   protected override onDispose(): void {
+    EventManager.emit(GameEvents.LoopStop, {
+      id: `${this.id}_chasing`,
+    });
+    EventManager.emit(GameEvents.LoopStop, {
+      id: `${this.id}_falling`,
+    });
     this.fsm.dispose();
     this.releaseDebug(); super.onDispose();
     if (this._smokeTrail) {
