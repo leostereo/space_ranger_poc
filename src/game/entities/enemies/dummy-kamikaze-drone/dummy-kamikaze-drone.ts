@@ -90,6 +90,16 @@ export class DummyKamikazeDrone extends DroneBase {
         this.loseTargetTimer = 0;
         this.collisionPayload = null;
         this.movement.setSpeedMultiplier(3.5);
+        EventManager.emit(GameEvents.LoopStart, {
+          id: `${this.id}_chasing`,
+          group: "kamikaze_chasing_alarm",
+          volume: 0.85,
+        });
+      },
+      onExitChasing: () => {
+        EventManager.emit(GameEvents.LoopStop, {
+          id: `${this.id}_chasing`,
+        });
       },
       onEnterCharging: () => {
         this.fsm.setStateTimer(0.4);
@@ -429,6 +439,12 @@ export class DummyKamikazeDrone extends DroneBase {
   }
 
   protected override onDispose(): void {
+    EventManager.emit(GameEvents.LoopStop, {
+      id: `${this.id}_chasing`,
+    });
+    EventManager.emit(GameEvents.LoopStop, {
+      id: `${this.id}_falling`,
+    });
     this.fsm.dispose();
     this.releaseDebug(); super.onDispose();
     if (this._smokeTrail) {

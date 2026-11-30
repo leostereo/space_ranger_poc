@@ -34,7 +34,8 @@ const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
   "projectile_wall_impact_1": "/sounds/projectile_wall_impact_1.mp3",
   "static_drone_explosion_hit_1": "/sounds/static_drone_explosion_hit_1.mp3",
   "static_drone_laser_shoot_1": "/sounds/static_drone_laser_shoot_1.mp3",
-  "kamikaze_falling_1": "/sounds/kamikaze_falling_1.mp3"
+  "kamikaze_falling_1": "/sounds/kamikaze_falling_1.mp3",
+  kamikaze_chasing_alarm_1: "/sounds/kamikaze_chasing_alarm_1.mp3"
 };
 
 export interface AssetLoaderEventMap {

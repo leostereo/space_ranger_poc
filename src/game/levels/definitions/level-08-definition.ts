@@ -15,94 +15,94 @@ export const LEVEL_08_LAYOUT: UnitData[] = [
         distanceToEnable: 0,
         enabledDefault: true
     },
-    {
-        id: "pp_stunel_curva_bajada",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 2,       // Sin bajadas
-            curveRightSegments: 1, // Sin curvas a la derecha
-            curveLeftSegments: 1,  // Sin curvas a la izquierda
-            includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
+    // {
+    //     id: "pp_stunel_curva_bajada",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 2,       // Sin bajadas
+    //         curveRightSegments: 1, // Sin curvas a la derecha
+    //         curveLeftSegments: 1,  // Sin curvas a la izquierda
+    //         includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "pp_recta_obstaculo_1",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 1,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
+    //     }
+    // },
+    // {
+    //     id: "pp_recta_obstaculo_1",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 1,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "pp_recta_obstaculo_2",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 1,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
+    //     }
+    // },
+    // {
+    //     id: "pp_recta_obstaculo_2",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 1,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "pp_recta_obstaculoDestruir_1",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 1   // 1 pared con celda destruible
+    //     }
+    // },
+    // {
+    //     id: "pp_recta_obstaculoDestruir_1",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 1   // 1 pared con celda destruible
 
-        }
-    },
+    //     }
+    // },
     {
         id: "bridge_zone_1",
         kind: "kamikaze_bridge",

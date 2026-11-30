@@ -17,6 +17,7 @@ export type SoundGroupKey =
   | "kamikaze_being_hit"
   | "kamikaze_explosion"
   | "kamikaze_falling"
+  | "kamikaze_chasing_alarm"
   | "player_laser_shoot"
   | "projectile_wall_impact"
   | "static_drone_explosion_hit"
@@ -31,6 +32,7 @@ const SOUND_GROUPS: Record<SoundGroupKey, readonly SoundAssetKey[]> = {
   static_drone_explosion_hit: ["static_drone_explosion_hit_1"],
   static_drone_laser_shoot: ["static_drone_laser_shoot_1"],
   kamikaze_falling: ["kamikaze_falling_1"],
+  kamikaze_chasing_alarm: ["kamikaze_chasing_alarm_1"],
 };
 
 export interface PlaySfxOptions {
