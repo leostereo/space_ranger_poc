@@ -251,7 +251,7 @@ public createThrusterAudio(
     const isInfinite = payload.loops === undefined || payload.loops < 0;
     let remainingRepeats = isInfinite ? 0 : Math.floor(payload.loops!);
 
-    const setupAndPlay = (sound: Sound, isPrototype: boolean) => {
+    const setupAndPlay = (sound: Sound, _isPrototype: boolean) => {
       sound.onEndedObservable.clear();
       sound.loop = isInfinite;
       sound.setVolume(finalVolume);
