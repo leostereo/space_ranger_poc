@@ -462,7 +462,7 @@ const buildLevel08Map = ({ scene, registry }: ProceduralMapContext): ProceduralM
 export const level08Definition: LevelDefinition = {
     id: "level-08",
     order: 8,
-    brief: "Prueba simple de optimización por proximidad.",
+    brief: "Destroy all enemies while timer is alive",
     skybox: { basePath: "images/skybox/space1/space" },
     maps: [{ kind: "procedural", build: buildLevel08Map }],
     spawns: {
