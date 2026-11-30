@@ -11,6 +11,7 @@ import {
   type Unsubscribe,
 } from "./event-manager";
 import { Sound } from "@babylonjs/core/Audio/sound";
+import { ThrusterAudio, ThrusterAudioOptions } from "./thruster-audio";
 
 export type SoundGroupKey =
   | "block_destroyed"
@@ -56,6 +57,7 @@ export class SoundService {
   private masterVolume = 1;
   private muted = false;
   private paused = false;
+  private readonly thrusters = new Set<ThrusterAudio>();
 
   constructor(private readonly registry: AssetRegistry) {
     this.bindGameEvents();
@@ -180,6 +182,28 @@ export class SoundService {
     this.clearListenerProvider();
   }
 
+public createThrusterAudio(
+  key: SoundAssetKey = "thruster_cruising",
+  options?: ThrusterAudioOptions
+): ThrusterAudio {
+  const buffer = this.registry.getSoundBuffer(key);
+  if (!buffer) {
+    throw new Error(`[SoundService] Missing ArrayBuffer for thruster sound: "${key}"`);
+  }
+
+  const thruster = new ThrusterAudio(
+    buffer,
+    (instance) => this.thrusters.delete(instance),
+    options
+  );
+  thruster.setGlobalMix(this.masterVolume, this.muted);
+  this.thrusters.add(thruster);
+  return thruster;
+}
+
+
+
+
   private nextRoundRobinKey(group: SoundGroupKey): SoundAssetKey {
     const pool = SOUND_GROUPS[group];
     const currentIndex = this.cursors.get(group) ?? 0;
@@ -294,7 +318,6 @@ export class SoundService {
     }
   }
 
-
   private isBasePrototype(sound: Sound): boolean {
     for (const group of Object.values(SOUND_GROUPS)) {
       for (const key of group) {
@@ -303,7 +326,6 @@ export class SoundService {
     }
     return false;
   }
-
 
   private bindGameEvents(): void {
     this.unsubscribers.push(

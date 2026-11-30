@@ -29,6 +29,8 @@ import { CombatRules } from "./utils/combat-rules";
 import type { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import type { Material } from "@babylonjs/core/Materials/material";
 import type { InputHub } from "@/game/core/input/input-hub";
+import { SoundService } from "@/game/services/sound-service";
+import { ThinDepthOfFieldBlurPostProcess } from "@babylonjs/core/PostProcesses/thinDepthOfFieldBlurPostProcess";
 
 
 const BOARD_GROUND_COYOTE_TIME_SECONDS = 0.15; // tolerancia antes de considerar que el board perdió el suelo
@@ -110,16 +112,18 @@ export default class CharacterBase extends EventSubscriber {
   private boardMaterial: Material;
   private hitboxStanding: Mesh;
   private hitboxCrouched: Mesh;
+  private soundService: SoundService;
 
   /** Construye el Character listo para jugar. Quien lo crea lo registra en el LevelScope (`scope.register`). */
-  static async create(scene: Scene, registry: AssetRegistry, spawn: Vector3, inputHub: InputHub): Promise<CharacterBase> {
+  static async create(scene: Scene, registry: AssetRegistry, spawn: Vector3, inputHub: InputHub, soundService: SoundService): Promise<CharacterBase> {
     const character = new CharacterBase();
-    await character.initialize(scene, registry, spawn, inputHub);
+    await character.initialize(scene, registry, spawn, inputHub, soundService);
     return character;
   }
 
-  private async initialize(scene: Scene, registry: AssetRegistry, spawn: Vector3, inputHub: InputHub): Promise<void> {
+  private async initialize(scene: Scene, registry: AssetRegistry, spawn: Vector3, inputHub: InputHub, soundService: SoundService): Promise<void> {
     this.scene = scene;
+    this.soundService = soundService; 
 
     const { characterMesh, characterAggregate, characterAnimations, weaponRoot, muzzle,
       thrusterGroup, thrusterLeft, thrusterRight, thrusterLeftNozzle, thrusterRightNozzle, shieldRoot,
@@ -455,6 +459,7 @@ export default class CharacterBase extends EventSubscriber {
       this.thrusterLeftNozzle, // CAMBIADO — antes thrusterLeft (mesh), ahora el nozzle
       this.thrusterRightNozzle, // CAMBIADO
       this.flareTexture,
+      this.soundService
     );
 
     this.activeStrategy = strategy;
@@ -584,8 +589,9 @@ export default class CharacterBase extends EventSubscriber {
       this.characterAnimations,
       this.characterMesh,
       this.weaponMuzzle,
-      this.combat, // NUEVO
+      this.combat, 
       this.flareTexture,
+      this.soundService,
     );
 
     this.activeStrategy = strategy;

@@ -35,7 +35,8 @@ const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
   "static_drone_explosion_hit_1": "/sounds/static_drone_explosion_hit_1.mp3",
   "static_drone_laser_shoot_1": "/sounds/static_drone_laser_shoot_1.mp3",
   "kamikaze_falling_1": "/sounds/kamikaze_falling_1.mp3",
-  kamikaze_chasing_alarm_1: "/sounds/kamikaze_chasing_alarm_1.mp3"
+  "kamikaze_chasing_alarm_1": "/sounds/kamikaze_chasing_alarm_1.mp3",
+  "thruster_cruising": "/sounds/thruster_cruising.mp3",
 };
 
 export interface AssetLoaderEventMap {
@@ -113,6 +114,8 @@ export class AssetLoader {
         const task = manager.addBinaryFileTask(`sound-${key}`, url);
 
         task.onSuccess = (completedTask) => {
+          const bufferCopy = (completedTask.data as ArrayBuffer).slice(0);
+
           const sound = new Sound(
             key,
             completedTask.data,
@@ -123,8 +126,7 @@ export class AssetLoader {
               loop: false,
             }
           );
-          this.registry.registerSound(key, sound);
-          this.registry.registerSound(key, sound, completedTask.data);
+          this.registry.registerSound(key, sound, bufferCopy);
         };
       }
       //endsound

@@ -144,7 +144,7 @@ export class AssetRegistry {
   }
 
   public getSoundBuffer(key: SoundAssetKey): ArrayBuffer | undefined {
-    return this.soundBuffers.get(key);
+    return this.soundBuffers.get(key)?.slice(0);
   }
 
   dispose(): void {

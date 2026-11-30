@@ -80,7 +80,13 @@ export class LevelSetupState implements GameState {
       // 🟢 FASE 3B: Ensamblado Dinámico y Orquestación Core
       createGroundPhysics(map, context.scene, scope);
       
-      const character = await CharacterBase.create(context.scene, context.assets, definition.spawns.character, context.input);
+      const character = await CharacterBase.create(
+        context.scene,
+        context.assets,
+        definition.spawns.character,
+        context.input,
+        this.soundService,
+      );
       if (this.exited) {
         character.dispose();
         return;
