@@ -11,8 +11,8 @@ export type MaterialAssetKey =
   | "solid-obstacle"
   | "breakable-obstacle"
   | "arena-floor";
-  
-  export type SoundAssetKey =
+
+export type SoundAssetKey =
   | "block_destroyed_1"
   | "kamikaze_being_hit_1"
   | "kamikaze_explosion_1"
@@ -22,4 +22,15 @@ export type MaterialAssetKey =
   | "projectile_wall_impact_1"
   | "static_drone_explosion_hit_1"
   | "static_drone_laser_shoot_1"
-  | "thruster_cruising";
+  | "thruster_cruising"
+  | "character_gesture_dead_1"
+  | "character_gesture_dead_2"
+  | "character_gesture_falling_from_jetpack"
+  | "character_gesture_jump"
+  | "character_gesture_recibe_hit_1"
+  | "character_gesture_recibe_hit_2"
+  | "character_gesture_recibe_hit_3"
+  | "character_gesture_recibe_hit_4"
+  | "character_gesture_recibe_hit_5"
+  | "character_gesture_recibe_hit_6"
+  | "character_gesture_recibe_hit_7";

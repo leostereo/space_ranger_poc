@@ -4,6 +4,7 @@ import { BaseFsm, TransitionTable } from "../../abstract/base-fsm";
 import { OnGroundFsm, type OnGroundSubState } from "./character.fsm.stand-alone.on-ground";
 import { OnGroundCrouchedFsm, type OnGroundCrouchedSubState } from "./character.fsm.stand-alone.on-ground-crouched";
 import { SHIELD_OFFSETS, WEAPON_OFFSETS } from "../../character.base";
+import { EventManager, GameEvents } from "@/game/services/event-manager";
 
 export type StandAloneSubState = "OnGround" | "JumpImpulseStart" | "RunningJumpImpulseStart" | "OnAir" | "Crouch" | "CrouchRollStart"; // CAMBIADO
 
@@ -127,7 +128,7 @@ export class StandAloneFsm extends BaseFsm<StandAloneSubState> {
 
   requestJump(): void {
     if (this.state !== "OnGround" || this.hitStunned) return; // CAMBIADO — sin saltar durante la reacción al hit
-
+    EventManager.emit(GameEvents.PlayerJumped, {});
     const isRunning = this.onGroundSubFsm.getState() === "Running";
     this.setState(isRunning ? "RunningJumpImpulseStart" : "JumpImpulseStart");
   }

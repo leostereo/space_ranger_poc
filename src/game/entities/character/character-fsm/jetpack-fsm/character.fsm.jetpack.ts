@@ -1,6 +1,7 @@
 // src/poc3-jetpack_character_fsm/character-fsm/character.fsm.jetpack.ts
 import { Observable } from "@babylonjs/core/Misc/observable";
 import { BaseFsm, TransitionTable } from "../../abstract/base-fsm";
+import {EventManager, GameEvents  } from "@/game/services/event-manager";
 
 export type JetpackSubState = "On" | "Cruising" | "Shooting";
 
@@ -51,11 +52,13 @@ export class JetpackFsm extends BaseFsm<JetpackSubState> {
   /** NUEVO — llamado por CharacterFsm justo antes de pasar a "Dead". */
   notifyDeath(): void {
     this.onDeathObservable.notifyObservers();
+    EventManager.emit(GameEvents.PlayerDied,{standing:'air'})
   }
-
+  
   /** NUEVO — llamado por el physics controller cuando un personaje muerto en jetpack toca el piso. */
   notifyDeadLanding(): void {
     this.onDeadLandingObservable.notifyObservers();
+    EventManager.emit(GameEvents.PlayerDied,{standing:'impact'})
   }
 
   protected onEnter(state: JetpackSubState): void {

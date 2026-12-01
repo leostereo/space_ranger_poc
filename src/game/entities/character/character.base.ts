@@ -291,7 +291,7 @@ export default class CharacterBase extends EventSubscriber {
       this.fsm.notifyHit();
     } else {
       this.fsm.notifyDeath();
-      EventManager.emit(GameEvents.PlayerDied, {});
+      EventManager.emit(GameEvents.PlayerDied, {standing:'ground'});
     }
   }
 
@@ -306,7 +306,7 @@ export default class CharacterBase extends EventSubscriber {
       this.fsm.notifyHit();
     } else {
       this.fsm.notifyDeath();
-      EventManager.emit(GameEvents.PlayerDied, {});
+      EventManager.emit(GameEvents.PlayerDied, {standing:'ground'});
     }
   }
 

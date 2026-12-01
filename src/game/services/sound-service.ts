@@ -22,7 +22,13 @@ export type SoundGroupKey =
   | "player_laser_shoot"
   | "projectile_wall_impact"
   | "static_drone_explosion_hit"
-  | "static_drone_laser_shoot";
+  | "static_drone_laser_shoot"
+  | "character_dead"
+  | "character_falling_jetpack"
+  | "character_jump"
+  | "character_receive_hit";
+
+
 
 const SOUND_GROUPS: Record<SoundGroupKey, readonly SoundAssetKey[]> = {
   block_destroyed: ["block_destroyed_1"],
@@ -34,6 +40,25 @@ const SOUND_GROUPS: Record<SoundGroupKey, readonly SoundAssetKey[]> = {
   static_drone_laser_shoot: ["static_drone_laser_shoot_1"],
   kamikaze_falling: ["kamikaze_falling_1"],
   kamikaze_chasing_alarm: ["kamikaze_chasing_alarm_1"],
+  character_dead: [
+    "character_gesture_dead_1",
+    "character_gesture_dead_2",
+  ],
+  character_falling_jetpack: [
+    "character_gesture_falling_from_jetpack",
+  ],
+  character_jump: [
+    "character_gesture_jump",
+  ],
+  character_receive_hit: [
+    "character_gesture_recibe_hit_1",
+    "character_gesture_recibe_hit_2",
+    "character_gesture_recibe_hit_3",
+    "character_gesture_recibe_hit_4",
+    "character_gesture_recibe_hit_5",
+    "character_gesture_recibe_hit_6",
+    "character_gesture_recibe_hit_7",
+  ],
 };
 
 export interface PlaySfxOptions {
@@ -182,24 +207,24 @@ export class SoundService {
     this.clearListenerProvider();
   }
 
-public createThrusterAudio(
-  key: SoundAssetKey = "thruster_cruising",
-  options?: ThrusterAudioOptions
-): ThrusterAudio {
-  const buffer = this.registry.getSoundBuffer(key);
-  if (!buffer) {
-    throw new Error(`[SoundService] Missing ArrayBuffer for thruster sound: "${key}"`);
-  }
+  public createThrusterAudio(
+    key: SoundAssetKey = "thruster_cruising",
+    options?: ThrusterAudioOptions
+  ): ThrusterAudio {
+    const buffer = this.registry.getSoundBuffer(key);
+    if (!buffer) {
+      throw new Error(`[SoundService] Missing ArrayBuffer for thruster sound: "${key}"`);
+    }
 
-  const thruster = new ThrusterAudio(
-    buffer,
-    (instance) => this.thrusters.delete(instance),
-    options
-  );
-  thruster.setGlobalMix(this.masterVolume, this.muted);
-  this.thrusters.add(thruster);
-  return thruster;
-}
+    const thruster = new ThrusterAudio(
+      buffer,
+      (instance) => this.thrusters.delete(instance),
+      options
+    );
+    thruster.setGlobalMix(this.masterVolume, this.muted);
+    this.thrusters.add(thruster);
+    return thruster;
+  }
 
 
 
@@ -379,22 +404,29 @@ public createThrusterAudio(
       }),
 
       EventManager.on(GameEvents.LoopStart, (payload) => {
-        console.log("[SoundService] ▶️ LoopStart recibido:", {
-          id: payload.id,
-          group: payload.group,
-          volume: payload.volume,
-          muted: this.muted,
-          paused: this.paused,
-        });
         this.startLoop(payload);
       }),
 
       EventManager.on(GameEvents.LoopStop, (payload) => {
-        console.log("[SoundService] ⏹️ LoopStop recibido:", {
-          id: payload.id,
-          estabaActivo: this.activeLoops.has(payload.id),
-        });
         this.stopLoop(payload.id);
+      }),
+
+      EventManager.on(GameEvents.PlayerJumped, () => {
+        this.playGroupSfx("character_jump");
+      }),
+
+      EventManager.on(GameEvents.PlayerDamaged, () => {
+        this.playGroupSfx("character_receive_hit");
+      }),
+
+      EventManager.on(GameEvents.PlayerDied, (payload) => {
+        if (payload.standing === "air") {
+          this.playGroupSfx("character_falling_jetpack");
+          return;
+        }
+
+        // standing === "ground", "impact" o undefined
+        this.playGroupSfx("character_dead");
       }),
 
     );

@@ -30,6 +30,17 @@ const BASE = import.meta.env.BASE_URL;
 
 const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
   "block_destroyed_1": `${BASE}sounds/block_destroyed_1.mp3`,
+  "character_gesture_dead_1": `${BASE}sounds/character_gesture_dead_1.mp3`,
+  "character_gesture_dead_2": `${BASE}sounds/character_gesture_dead_2.mp3`,
+  "character_gesture_falling_from_jetpack": `${BASE}sounds/character_gesture_falling_from_jetpack.mp3`,
+  "character_gesture_jump": `${BASE}sounds/character_gesture_jump.wav`,
+  "character_gesture_recibe_hit_1": `${BASE}sounds/character_gesture_recibe_hit_1.mp3`,
+  "character_gesture_recibe_hit_2": `${BASE}sounds/character_gesture_recibe_hit_2.mp3`,
+  "character_gesture_recibe_hit_3": `${BASE}sounds/character_gesture_recibe_hit_3.mp3`,
+  "character_gesture_recibe_hit_4": `${BASE}sounds/character_gesture_recibe_hit_4.mp3`,
+  "character_gesture_recibe_hit_5": `${BASE}sounds/character_gesture_recibe_hit_5.mp3`,
+  "character_gesture_recibe_hit_6": `${BASE}sounds/character_gesture_recibe_hit_6.mp3`,
+  "character_gesture_recibe_hit_7": `${BASE}sounds/character_gesture_recibe_hit_7.mp3`,
   "kamikaze_being_hit_1": `${BASE}sounds/kamikaze_being_hit_1.mp3`,
   "kamikaze_chasing_alarm_1": `${BASE}sounds/kamikaze_chasing_alarm_1.mp3`,
   "kamikaze_explosion_1": `${BASE}sounds/kamikaze_explosion_1.mp3`,

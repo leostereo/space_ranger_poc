@@ -6,6 +6,7 @@ export const GameEvents = {
   PlayerShooted: "player_shooted",
   PlayerDamaged: "player_damaged",
   PlayerDied: "player_died",
+  PlayerJumped : "PlayerJumped",
   ProjectileHit: "projectile_hit",
   KamikazeImpact: "KamikazeImpact",
   ProjectileFired: "projectile_fired",
@@ -42,6 +43,10 @@ export interface PlayerShootedPayload {
 
 export interface PlayerDamagedPayload {
   livesLeft: number;
+  standing?: 'air'|'ground'|'impact'
+}
+export interface PlayerDiedPayload {
+  standing?: "ground" | "air" | "impact";
 }
 
 /** Un proyectil alcanzó una malla. Quién la posee (enemigo, escenario) lo resuelve el que escucha. */
@@ -64,13 +69,14 @@ export interface KamikazeImpactPayload {
 export interface GameEventMap {
   [GameEvents.PlayerShooted]: PlayerShootedPayload;
   [GameEvents.PlayerDamaged]: PlayerDamagedPayload;
-  [GameEvents.PlayerDied]: Record<string, never>;
+  [GameEvents.PlayerDied]: PlayerDiedPayload;
   [GameEvents.ProjectileHit]: ProjectileHitPayload;
   [GameEvents.KamikazeImpact]: KamikazeImpactPayload;
   [GameEvents.ProjectileFired]: ProjectileFiredPayload;
   [GameEvents.SomeExplosion]: GenericSoundPayload;
   [GameEvents.LoopStart]: LoopStartPayload;
   [GameEvents.LoopStop]: LoopStopPayload;
+  [GameEvents.PlayerJumped]: Record<string, never>;
 }
 
 export type GameEventName = keyof GameEventMap;
