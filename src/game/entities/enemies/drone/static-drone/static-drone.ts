@@ -11,6 +11,7 @@ import { EnemySpawn } from "@/game/levels/level-definition";
 import { EnemyDeps } from "../../enemy-factory";
 import { Space } from "@babylonjs/core/Maths/math.axis";
 import { buildDroneModelStatic } from "../drone-model-static";
+import { shatterDroneParts } from "../drone-shatter";
 
 // --- PARÁMETROS CONFIGURABLES DEL STATIC DRONE ---
 const HOVER_HEIGHT_ABOVE_SURFACE = 1;   // Altura parametrizable sobre el suelo u obstáculo
@@ -366,6 +367,7 @@ export class StaticDrone extends DroneBase {
   protected override onDestroyed(): void {
     if (this.root && !this.root.isDisposed()) {
       ExplosionFX.spawn(this.root.position);
+      shatterDroneParts(this.root.getScene(), this.root); // <-- Desprende y lanza las partes antes de super.onDestroyed()
     }
     this.debugConeMesh?.dispose();
     this.debugConeMesh = null;

@@ -20,6 +20,7 @@ import { buildDroneModelKamikaze } from "../drone/drone-model-kamikaze";
 import { ExplosionFX } from "@/game/utils/explosion-fx"
 import type { ProjectileHitPayload } from "@/game/services/event-manager";
 import { DroneSmokeTrail } from "../drone/drone-smoke-trail";
+import { shatterDroneParts } from "../drone/drone-shatter";
 
 const DETECT_RADIUS = 18.0;
 const FOV_ANGLE_DEGREES = 75.0;
@@ -422,6 +423,7 @@ export class DummyKamikazeDrone extends DroneBase {
   protected override onDestroyed(): void {
     if (this.root && !this.root.isDisposed()) {
       ExplosionFX.spawn(this.root.position);
+      shatterDroneParts(this.root.getScene(), this.root); // <-- Agregás esta línea acá
       EventManager.emit(GameEvents.LoopStop, {
         id: `${this.id}_falling`,
       });
