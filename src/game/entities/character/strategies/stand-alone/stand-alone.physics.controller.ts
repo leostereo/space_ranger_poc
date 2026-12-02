@@ -32,7 +32,6 @@ const GROUND_STICK_SPEED = 0.5; // pequeño empuje hacia el suelo para no despeg
 const GROUND_NORMAL_SMOOTHING = 0.3; // 0 a 1: cuánto sigue la normal nueva (suaviza los saltos entre triángulos)
 const UPWARD_VELOCITY_THRESHOLD = 0.5;
 const GROUND_COYOTE_TIME_SECONDS = 0.15 // tolerancia si el rayo falla un instante (bordes de triángulos, microrrebotes)
-const JUMP_IMPULSE = 10;
 const ROLL_INITIAL_SPEED = 8; // m/s, ajustar a gusto
 const ROLL_MAX_DURATION_SECONDS = 1.2; // safety net si notifyLandingRollEnd() nunca llega
 const CROUCH_ROLL_SPEED = 10; // NUEVO — ajustar a gusto
@@ -40,11 +39,13 @@ const CROUCH_ROLL_DURATION_SECONDS = 2.83;
 const JUMP_WINDUP_DAMPING_RATE = 8; // más alto = frena más rápido
 const HIT_STUN_DAMPING_RATE = 10; // NUEVO — frena rápido pero no en seco, ajustar a gusto
 const DEATH_DAMPING_RATE = 6; // NUEVO — ajustar a gusto
-const RUNNING_JUMP_VERTICAL_IMPULSE = 4; // más bajo que JUMP_IMPULSE (10) — trayectoria más chata
 const RUNNING_JUMP_FORWARD_BOOST = 8;    // más alto que antes (6) — más alcance para cruzar el hueco
 const WALK_BACKWARD_SPEED = 2; // más lento que WALK_SPEED (4) — retroceder es más cauto que avanzar
 const STRAFE_SPEED = 2.2; // más lento que WALK_SPEED (4) — strafe táctico
 
+const JUMP_IMPULSE = 8.5; // Antes: 10 (reduce drásticamente la altura máxima)
+const JUMP_GRAVITY_FACTOR = 2.2; // Gravedad aumentada para una subida rápida y caída pesada
+const RUNNING_JUMP_VERTICAL_IMPULSE = 5.8; // Antes: 4 (compensado para que no quede demasiado rasante con la nueva gravedad)
 
 export class StandAlonePhysicsController implements IPhysicsController {
   private _groundDetected = true;
@@ -81,8 +82,7 @@ export class StandAlonePhysicsController implements IPhysicsController {
   }
 
   private _setupFallAndLanding(): void {
-    this.characterAggregate.body.setGravityFactor(1);
-
+    this.characterAggregate.body.setGravityFactor(JUMP_GRAVITY_FACTOR);
     const massProperties = this.characterAggregate.body.getMassProperties();
     if (massProperties.inertia) {
       massProperties.inertia.x = 0;
