@@ -17,7 +17,8 @@ export interface StandAloneImpactContext {
 
 export interface StandAloneFsmDeps {
   isGroundDetected: () => boolean;
-  onEnterOnAir: () => void;
+  onEnterOnAir: (isHighJump: boolean) => void; // CAMBIADO: recibe si es salto alto
+  onUpgradeToHighJump: () => void; 
   isForwardHeld: () => boolean;
   isBackwardHeld: () => boolean;
   isRunHeld: () => boolean;
@@ -43,13 +44,15 @@ export interface StandAloneFsmDeps {
   onExitHitStun: () => void;  // NUEVO
 }
 
-
+const DOUBLE_TAP_JUMP_WINDOW_MS = 300;
 export class StandAloneFsm extends BaseFsm<StandAloneSubState> {
 
   protected transitions: TransitionTable<StandAloneSubState>;
   readonly onGroundSubFsm: OnGroundFsm;
   readonly onGroundCrouchedSubFsm: OnGroundCrouchedFsm;
   private cameFromRunningJump = false;
+  private lastJumpPressTime = 0; // NUEVO
+  private isHighJump = false;    // NUEVO
 
   /** NUEVO — el animation controller se suscribe para reproducir el clip de reacción. */
   readonly onHitReactionObservable = new Observable<StandAloneImpactContext>();
@@ -127,10 +130,37 @@ export class StandAloneFsm extends BaseFsm<StandAloneSubState> {
   }
 
   requestJump(): void {
-    if (this.state !== "OnGround" || this.hitStunned) return; // CAMBIADO — sin saltar durante la reacción al hit
-    EventManager.emit(GameEvents.PlayerJumped, {});
-    const isRunning = this.onGroundSubFsm.getState() === "Running";
-    this.setState(isRunning ? "RunningJumpImpulseStart" : "JumpImpulseStart");
+    if (this.hitStunned) return;
+
+    const now = performance.now();
+    const isDoubleTap = now - this.lastJumpPressTime <= DOUBLE_TAP_JUMP_WINDOW_MS;
+    this.lastJumpPressTime = now;
+
+    // 1. Primer toque en el suelo: inicia salto normal
+    if (this.state === "OnGround") {
+      this.isHighJump = false;
+      EventManager.emit(GameEvents.PlayerJumped, {});
+      const isRunning = this.onGroundSubFsm.getState() === "Running";
+      this.setState(isRunning ? "RunningJumpImpulseStart" : "JumpImpulseStart");
+      return;
+    }
+
+    // 2. Segundo toque durante la animación de impulso (antes del frame de despegue)
+    if (this.state === "JumpImpulseStart" && isDoubleTap && !this.isHighJump) {
+      this.isHighJump = true;
+      return;
+    }
+
+    // 3. Segundo toque recién despegado (ya en OnAir, dentro de la ventana de tiempo)
+    if (
+      this.state === "OnAir" &&
+      this.previousState === "JumpImpulseStart" &&
+      isDoubleTap &&
+      !this.isHighJump
+    ) {
+      this.isHighJump = true;
+      this.deps.onUpgradeToHighJump();
+    }
   }
 
   requestCrouchRoll(): void { // NUEVO
@@ -223,7 +253,7 @@ export class StandAloneFsm extends BaseFsm<StandAloneSubState> {
 
   protected onEnter(state: StandAloneSubState): void {
     if (state === "OnAir" && this.previousState === "JumpImpulseStart") {
-      this.deps.onEnterOnAir();
+      this.deps.onEnterOnAir(this.isHighJump);
     }
     if (state === "OnAir" && this.previousState === "RunningJumpImpulseStart") {
       this.deps.onEnterRunningJumpOnAir();

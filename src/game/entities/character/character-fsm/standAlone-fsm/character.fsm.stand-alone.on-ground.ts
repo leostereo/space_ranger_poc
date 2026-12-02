@@ -31,7 +31,7 @@ export interface OnGroundFsmDeps {
   shieldRoot: TransformNode;
 }
 
-const LANDING_CRASH_VERTICAL_THRESHOLD = -10; // m/s
+const LANDING_CRASH_VERTICAL_THRESHOLD = -15.5; // Antes: -10 (permite aterrizar suave tras un salto alto de 12.5 m/s)
 const LANDING_ROLL_RATIO_THRESHOLD = 3; // horizontal:vertical
 
 export class OnGroundFsm extends BaseFsm<OnGroundSubState> {

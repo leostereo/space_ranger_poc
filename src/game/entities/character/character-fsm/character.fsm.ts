@@ -21,7 +21,8 @@ export interface CharacterFsmDeps {
   onEnterStandAlone: () => void;
   isGroundDetected: () => boolean;
   isBoardGroundDetected: () => boolean;
-  onEnterOnAir: () => void;
+  onEnterOnAir: (isHighJump: boolean) => void; // CAMBIADO
+  onUpgradeToHighJump: () => void;
   onEnterRunningJumpOnAir: () => void; 
   isCruiseHeld: () => boolean;
   isShootHeld: () => boolean;
@@ -82,6 +83,7 @@ export class CharacterFsm extends BaseFsm<CharacterMainState> {
     this.standAloneSubFsm = new StandAloneFsm({
       isGroundDetected: this.deps.isGroundDetected,
       onEnterOnAir: this.deps.onEnterOnAir,
+      onUpgradeToHighJump: this.deps.onUpgradeToHighJump, // NUEVO
       isForwardHeld: this.deps.isStandAloneForwardHeld, 
       isBackwardHeld: this.deps.isStandAloneBackwardHeld, 
       isRunHeld: this.deps.isRunHeld,

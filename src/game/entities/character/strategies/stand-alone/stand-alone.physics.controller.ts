@@ -43,9 +43,10 @@ const RUNNING_JUMP_FORWARD_BOOST = 8;    // más alto que antes (6) — más alc
 const WALK_BACKWARD_SPEED = 2; // más lento que WALK_SPEED (4) — retroceder es más cauto que avanzar
 const STRAFE_SPEED = 2.2; // más lento que WALK_SPEED (4) — strafe táctico
 
-const JUMP_IMPULSE = 8.5; // Antes: 10 (reduce drásticamente la altura máxima)
-const JUMP_GRAVITY_FACTOR = 2.2; // Gravedad aumentada para una subida rápida y caída pesada
-const RUNNING_JUMP_VERTICAL_IMPULSE = 5.8; // Antes: 4 (compensado para que no quede demasiado rasante con la nueva gravedad)
+const JUMP_IMPULSE = 8.5;
+const HIGH_JUMP_IMPULSE = 12.5; // Ajustar a gusto (~2.1x más altura que el salto normal)
+const JUMP_GRAVITY_FACTOR = 2.2;
+const RUNNING_JUMP_VERTICAL_IMPULSE = 5.8;
 
 export class StandAlonePhysicsController implements IPhysicsController {
   private _groundDetected = true;
@@ -343,18 +344,29 @@ export class StandAlonePhysicsController implements IPhysicsController {
     return this._groundDetected;
   }
 
-  applyJumpImpulse(): void {
-    // Entrar a OnAir también ocurre al perder el suelo sin saltar (borde, rebote): ahí no hay impulso.
+  applyJumpImpulse(isHighJump = false): void {
     if (!this._groundDetected) {
       return;
     }
-    this._groundDetected = false; // salto explícito: deja de estar apoyado (subir una rampa no cuenta como salto)
+    this._groundDetected = false;
     this._groundGraceRemaining = 0;
+    const impulse = isHighJump ? HIGH_JUMP_IMPULSE : JUMP_IMPULSE;
     const currentVelocity = this.characterAggregate.body.getLinearVelocity();
     this.characterAggregate.body.setLinearVelocity(
-      new Vector3(currentVelocity.x, JUMP_IMPULSE, currentVelocity.z),
+      new Vector3(currentVelocity.x, impulse, currentVelocity.z),
     );
   }
+
+  /** Refuerza el salto si el segundo toque de Espacio llegó apenas entró a OnAir. */
+  upgradeToHighJump(): void {
+    if (this._groundDetected) return;
+    const boostDelta = HIGH_JUMP_IMPULSE - JUMP_IMPULSE;
+    const currentVelocity = this.characterAggregate.body.getLinearVelocity();
+    this.characterAggregate.body.setLinearVelocity(
+      new Vector3(currentVelocity.x, currentVelocity.y + boostDelta, currentVelocity.z),
+    );
+  }
+
 
   /** Llamado cuando OnGroundFsm.notifyLanding() decide LandingRoll. */
   notifyLandingRollStart(): void {
