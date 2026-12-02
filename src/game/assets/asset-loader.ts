@@ -50,6 +50,10 @@ const SOUND_MANIFEST: Record<SoundAssetKey, string> = {
   "static_drone_explosion_hit_1": `${BASE}sounds/static_drone_explosion_hit_1.mp3`,
   "static_drone_laser_shoot_1": `${BASE}sounds/static_drone_laser_shoot_1.mp3`,
   "thruster_cruising": `${BASE}sounds/thruster_cruising.mp3`,
+  "drone_projectile_hit_1": `${BASE}sounds/drone_projectile_hit_1.mp3`,
+  "drone_projectile_hit_2": `${BASE}sounds/drone_projectile_hit_2.mp3`,
+  "drone_projectile_hit_3": `${BASE}sounds/drone_projectile_hit_3.mp3`,
+  "drone_projectile_hit_4": `${BASE}sounds/drone_projectile_hit_4.mp3`,
 };
 
 export interface AssetLoaderEventMap {

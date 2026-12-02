@@ -26,7 +26,8 @@ export type SoundGroupKey =
   | "character_dead"
   | "character_falling_jetpack"
   | "character_jump"
-  | "character_receive_hit";
+  | "character_receive_hit"
+  | "drone_projectile_hit";
 
 
 
@@ -58,6 +59,12 @@ const SOUND_GROUPS: Record<SoundGroupKey, readonly SoundAssetKey[]> = {
     "character_gesture_recibe_hit_5",
     "character_gesture_recibe_hit_6",
     "character_gesture_recibe_hit_7",
+  ],
+  "drone_projectile_hit": [
+    "drone_projectile_hit_1",
+    "drone_projectile_hit_2",
+    "drone_projectile_hit_3",
+    "drone_projectile_hit_4",
   ],
 };
 
@@ -108,12 +115,18 @@ export class SoundService {
     if (Engine.audioEngine) {
       Engine.audioEngine.setGlobalVolume(this.muted ? 0 : this.masterVolume);
     }
+    for (const thruster of this.thrusters) {
+      thruster.setGlobalMix(this.masterVolume, this.muted);
+    }
   }
 
   public setMuted(muted: boolean): void {
     this.muted = muted;
     if (Engine.audioEngine) {
       Engine.audioEngine.setGlobalVolume(this.muted ? 0 : this.masterVolume);
+    }
+    for (const thruster of this.thrusters) {
+      thruster.setGlobalMix(this.masterVolume, this.muted);
     }
   }
 
@@ -129,6 +142,16 @@ export class SoundService {
         }
       }
     }
+
+    for (const loop of this.activeLoops.values()) {
+      if (loop.isPlaying) {
+        loop.pause();
+      }
+    }
+
+    for (const thruster of this.thrusters) {
+      thruster.pause();
+    }
   }
 
   public resumeAll(): void {
@@ -142,6 +165,16 @@ export class SoundService {
           sound.play();
         }
       }
+    }
+
+    for (const loop of this.activeLoops.values()) {
+      if (loop.isPaused) {
+        loop.play();
+      }
+    }
+
+    for (const thruster of this.thrusters) {
+      thruster.resume();
     }
   }
 
@@ -225,9 +258,6 @@ export class SoundService {
     this.thrusters.add(thruster);
     return thruster;
   }
-
-
-
 
   private nextRoundRobinKey(group: SoundGroupKey): SoundAssetKey {
     const pool = SOUND_GROUPS[group];
@@ -370,6 +400,7 @@ export class SoundService {
           });
         }
       }),
+
       EventManager.on(GameEvents.ProjectileHit, (payload: ProjectileHitPayload) => {
         const meshName = payload.mesh.name.toLowerCase();
 
@@ -384,8 +415,15 @@ export class SoundService {
           return;
         }
 
-        // Si es un dron estático o centinela, evitamos el sonido de muro
-        if (meshName.includes("drone") || meshName.includes("sentinel")) return;
+        // Impacto en dron estático o centinela
+        if (meshName.includes("drone") || meshName.includes("sentinel")) {
+          this.playSpatialGroupSfx("drone_projectile_hit", payload.point, {
+            volume: 0.9,
+            pitchJitter: 0.05,
+            maxDistance: 50,
+          });
+          return;
+        }
 
         this.playSpatialGroupSfx("projectile_wall_impact", payload.point, {
           volume: 0.85,
@@ -420,6 +458,10 @@ export class SoundService {
       }),
 
       EventManager.on(GameEvents.PlayerDied, (payload) => {
+        for (const thruster of [...this.thrusters]) {
+          thruster.dispose();
+        }
+
         if (payload.standing === "air") {
           this.playGroupSfx("character_falling_jetpack");
           return;

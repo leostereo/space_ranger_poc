@@ -33,4 +33,8 @@ export type SoundAssetKey =
   | "character_gesture_recibe_hit_4"
   | "character_gesture_recibe_hit_5"
   | "character_gesture_recibe_hit_6"
-  | "character_gesture_recibe_hit_7";
+  | "character_gesture_recibe_hit_7"
+  | "drone_projectile_hit_1"
+  | "drone_projectile_hit_2"
+  | "drone_projectile_hit_3"
+  | "drone_projectile_hit_4";
