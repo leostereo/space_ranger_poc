@@ -15,17 +15,33 @@ export type EnemyType =
   | "sentinelDrone"
   | "flyingSentinel"
   | "raycastDummy"
-  | "dummyKamikazeDrone";
+  | "dummyKamikazeDrone"
+  | "bombCannon";
+
 /** Dónde y hacia dónde aparece un enemigo. */
 export interface EnemySpawn {
-  /** Base del enemigo: a ras de suelo (o de la plataforma donde se apoya). */
   readonly position: Vector3;
-  /** Hacia dónde mira. Solo importa a los que apuntan; por defecto, +Z. */
   readonly forward?: Vector3;
-  /** Segundos que espera antes del primer disparo (para desfasar enemigos que disparan a la vez). Por defecto, 0. */
   readonly fireDelaySeconds?: number;
-  /** Región (volumen y/o plano) donde patrulla; solo la usan los enemigos que se mueven por puntos. */
   readonly patrol?: PatrolRegion;
+  readonly groupId?: string;
+  // Parámetros específicos de BombCannon
+  readonly placement?: "top" | "bottom";
+  readonly launchForce?: number;
+  /** Si es false, el cañón es indestructible (ignora disparos del jugador). Por defecto: true. */
+  readonly can_destroy?: boolean;
+  /** Diámetro mínimo de la bomba esférica. Por defecto: 0.68. */
+  readonly sphere_size_min?: number;
+  /** Diámetro máximo de la bomba esférica. Por defecto: igual a sphere_size_min. */
+  readonly sphere_size_max?: number;
+  /** Alias por compatibilidad de escritura. */
+  readonly shpere_size_max?: number;
+  /** Segundos entre cada emisión de bomba. Si es 0, dispara una única bomba y se detiene. */
+  readonly emiter_rate?: number;
+  readonly forward_force?: number;
+  readonly oscillation_angle?: number;
+  /** Velocidad de oscilación en radianes/segundo (opcional, por defecto 1.6). */
+  readonly oscillation_speed?: number;
 }
 
 /** Spawns por categoría de enemigo. */

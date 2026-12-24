@@ -12,7 +12,7 @@ import { SentinelDrone } from "./sentinel/sentinel-drone";
 import { StaticDrone } from "./drone/static-drone/static-drone";
 import { RaycastDummy } from "./raycast-dummy";
 import { DummyKamikazeDrone } from "./dummy-kamikaze-drone/dummy-kamikaze-drone";
-
+import { BombCannon } from "./bomb-cannon/bomb-cannon"
 export interface EnemyDeps {
   readonly scene: Scene;
   readonly registry: AssetRegistry;
@@ -32,6 +32,7 @@ const ENEMY_BUILDERS: Readonly<Partial<Record<EnemyType, EnemyBuilder>>> = {
   flyingSentinel: (spawn, id, deps) => new FlyingSentinelDrone(id, spawn, deps),
   raycastDummy: (spawn, id, deps) => new RaycastDummy(id, spawn, deps),
   dummyKamikazeDrone: (spawn, id, deps) => new DummyKamikazeDrone(id, spawn, deps),
+  bombCannon: (spawn, id, deps) => new BombCannon(id, spawn, deps),
 };
 
 /** Crea todos los enemigos que pide el nivel (por categoría) y los deja registrados en un EnemiesManager. */

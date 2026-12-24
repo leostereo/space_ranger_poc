@@ -471,6 +471,22 @@ export const level08Definition: LevelDefinition = {
             dummyTarget: [],
             staticDrone: PRE_SPAWNS.staticDrone,
             dummyKamikazeDrone: PRE_SPAWNS.dummyKamikazeDrone, // Datos estáticos puros y listos
+
+            bombCannon: [
+                // Cañón indestructible que dispara una sola bomba gigante cuando el jugador se acerca
+                {
+                    position: new Vector3(0, 5, -15),
+                    forward: new Vector3(0, 0, 1),
+                    placement: "top",
+                    can_destroy: true,
+                    sphere_size_min: 1.1,
+                    sphere_size_max: 5.1,
+                    emiter_rate: 1.5,  // cada 1.5seg
+                    forward_force: 26,
+                    oscillation_angle: 30,
+                },
+            ],
+
         },
         items: [],
         other: [],
