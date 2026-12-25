@@ -17,6 +17,7 @@ import type { CharacterInputState } from "../../character.input";
 import { OnGroundSubState } from "../../character-fsm/standAlone-fsm/character.fsm.stand-alone.on-ground";
 import { OnGroundCrouchedSubState } from "../../character-fsm/standAlone-fsm/character.fsm.stand-alone.on-ground-crouched"; // NUEVO
 import { isShieldActive } from "../../utils/combat-rules";
+import { FollowCamera } from "@babylonjs/core/Cameras/followCamera";
 
 const WALK_SPEED = 4;
 const RUN_SPEED = 7;
@@ -47,6 +48,18 @@ const JUMP_IMPULSE = 8.5;
 const HIGH_JUMP_IMPULSE = 12.5; // Ajustar a gusto (~2.1x más altura que el salto normal)
 const JUMP_GRAVITY_FACTOR = 2.2;
 const RUNNING_JUMP_VERTICAL_IMPULSE = 5.8;
+
+const CAMERA_BASE_HEIGHT_OFFSET = 3;
+const CAMERA_BASE_RADIUS = 10;
+
+const CAMERA_UPHILL_HEIGHT_OFFSET = -2;
+const CAMERA_UPHILL_RADIUS = 10;
+
+const CAMERA_DOWNHILL_HEIGHT_OFFSET = 3;
+const CAMERA_DOWNHILL_RADIUS = 4;
+
+const CAMERA_MAX_SLOPE = 0.52;      // Pendiente de referencia (~27°-33°) donde alcanza los valores límite
+const CAMERA_SLOPE_LERP_SPEED = 5.0; // Velocidad de suavizado entre estados
 
 export class StandAlonePhysicsController implements IPhysicsController {
   private _groundDetected = true;
@@ -82,25 +95,10 @@ export class StandAlonePhysicsController implements IPhysicsController {
     this._setupFallAndLanding();
   }
 
-  private _setupFallAndLanding(): void {
-    this.characterAggregate.body.setGravityFactor(JUMP_GRAVITY_FACTOR);
-    const massProperties = this.characterAggregate.body.getMassProperties();
-    if (massProperties.inertia) {
-      massProperties.inertia.x = 0;
-      massProperties.inertia.z = 0;
-      this.characterAggregate.body.setMassProperties(massProperties);
-    }
-
-    if (this.characterAggregate.material) {
-      this.characterAggregate.material.friction = GROUND_FRICTION;
-      this.characterAggregate.material.restitution = GROUND_RESTITUTION;
-    }
-  }
-
   tick(dt: number): void {
     const wasGrounded = this._groundDetected;
     this._updateGroundDetection(dt);
-
+    this._updateFollowCameraSlope(dt);
     if (!wasGrounded && this._groundDetected) {
       const v = this.characterAggregate.body.getLinearVelocity();
       this._lastImpactVerticalSpeed = v.y;
@@ -160,6 +158,54 @@ export class StandAlonePhysicsController implements IPhysicsController {
     this._applyTurn(input.left, input.right, dt, input.shoot);
     this._applyMove(input.forward, input.backward, input.cruise);
   }
+
+  private _updateFollowCameraSlope(dt: number): void {
+    const cam = this.scene.activeCamera;
+    if (!(cam instanceof FollowCamera)) return;
+
+    let slope = 0;
+    if (this._groundDetected && this._groundNormal.y >= MIN_WALKABLE_NORMAL_Y) {
+      const forward = this.characterAggregate.transformNode.forward;
+      // Negativo = cuesta arriba, Positivo = cuesta abajo, 0 = plano
+      slope = Vector3.Dot(this._groundNormal, forward);
+    }
+
+    let targetHeight = CAMERA_BASE_HEIGHT_OFFSET;
+    let targetRadius = CAMERA_BASE_RADIUS;
+
+    if (slope < 0) {
+      // Cuesta arriba: heightOffset -> -2, radius -> 10
+      const t = Math.min(1, Math.abs(slope) / CAMERA_MAX_SLOPE);
+      targetHeight = Scalar.Lerp(CAMERA_BASE_HEIGHT_OFFSET, CAMERA_UPHILL_HEIGHT_OFFSET, t);
+      targetRadius = Scalar.Lerp(CAMERA_BASE_RADIUS, CAMERA_UPHILL_RADIUS, t);
+    } else if (slope > 0) {
+      // Cuesta abajo: heightOffset -> 3, radius -> 4
+      const t = Math.min(1, slope / CAMERA_MAX_SLOPE);
+      targetHeight = Scalar.Lerp(CAMERA_BASE_HEIGHT_OFFSET, CAMERA_DOWNHILL_HEIGHT_OFFSET, t);
+      targetRadius = Scalar.Lerp(CAMERA_BASE_RADIUS, CAMERA_DOWNHILL_RADIUS, t);
+    }
+
+    const alpha = Math.min(1, dt * CAMERA_SLOPE_LERP_SPEED);
+    cam.heightOffset = Scalar.Lerp(cam.heightOffset, targetHeight, alpha);
+    cam.radius = Scalar.Lerp(cam.radius, targetRadius, alpha);
+  }
+
+  private _setupFallAndLanding(): void {
+    this.characterAggregate.body.setGravityFactor(JUMP_GRAVITY_FACTOR);
+    const massProperties = this.characterAggregate.body.getMassProperties();
+    if (massProperties.inertia) {
+      massProperties.inertia.x = 0;
+      massProperties.inertia.z = 0;
+      this.characterAggregate.body.setMassProperties(massProperties);
+    }
+
+    if (this.characterAggregate.material) {
+      this.characterAggregate.material.friction = GROUND_FRICTION;
+      this.characterAggregate.material.restitution = GROUND_RESTITUTION;
+    }
+  }
+
+
 
   /** CAMBIADO — antes _applyJumpWindupDamping: ahora recibe la tasa para reusarlo en windup, hit stun y muerte. */
   private _applyHorizontalDamping(dt: number, rate: number): void {

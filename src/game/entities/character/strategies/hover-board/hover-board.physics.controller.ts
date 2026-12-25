@@ -13,6 +13,7 @@ import { BOARD_HEIGHT, BOARD_MASS } from "./hover-board.constants";
 import { BoardInputState } from "@/poc/poc1-floating_board/board-input";
 import { HoverBoardThruster } from "./hover-board.thruster"; // NUEVO
 import { Texture } from "@babylonjs/core";
+import { FollowCamera } from "@babylonjs/core/Cameras/followCamera"
 
 const BOOST = {
   impulse: 10, // por unidad de masa
@@ -50,6 +51,14 @@ const MOVEMENT = {
 const DEAD_LANDING_DAMPING_RATE = 20; // CAMBIADO (antes 6) — más alto = frena más rápido al tocar el piso, ajustar a gusto
 const DEAD_GROUND_CONTACT_MARGIN = 0.1; // NUEVO — tolerancia sobre la mitad del alto del board para considerar "apoyado"
 
+const CAMERA_BASE_HEIGHT_OFFSET = 3;
+const CAMERA_BASE_RADIUS = 10;
+const CAMERA_UPHILL_HEIGHT_OFFSET = -2;
+const CAMERA_UPHILL_RADIUS = 10;
+const CAMERA_DOWNHILL_HEIGHT_OFFSET = 3;
+const CAMERA_DOWNHILL_RADIUS = 4;
+const CAMERA_MAX_SLOPE = 0.52;
+const CAMERA_SLOPE_LERP_SPEED = 5.0;
 export class HoverBoardPhysicsController {
   readonly fsm: BoardFsm;
   private thruster: HoverBoardThruster; // NUEVO
@@ -119,7 +128,8 @@ export class HoverBoardPhysicsController {
     if (this.boostSettleTimer > 0) this.boostSettleTimer -= dt;
 
     this._updateGroundDetection();
-
+    this._updateFollowCameraSlope(dt);
+    
     if (this._groundDetected) {
       this.groundLostTimer = 0;
     } else {
@@ -245,9 +255,12 @@ export class HoverBoardPhysicsController {
     );
     this._lastGroundDistance = hit && hit.hit ? hit.distance + thicknessOffset : Infinity;
 
-    if (hit && hit.hit) {
+   if (hit && hit.hit) {
       const normal = hit.getNormal(true, false);
-      if (normal) this._lastGroundNormal.copyFrom(normal);
+      if (normal) {
+        if (normal.y < 0) normal.scaleInPlace(-1);
+        this._lastGroundNormal.copyFrom(normal);
+      }
     }
 
     const hoverEngagementThreshold = height * hoverEngagementFactor;
@@ -256,6 +269,40 @@ export class HoverBoardPhysicsController {
     } else if (this._lastGroundDistance > hoverEngagementThreshold) {
       this._groundDetected = false;
     }
+  }
+
+  private _updateFollowCameraSlope(dt: number): void {
+    const cam = this.scene.activeCamera;
+    if (!(cam instanceof FollowCamera)) return;
+
+    let slope = 0;
+    if (this._groundDetected && this.fsm.getState() === "Hovering") {
+      Vector3.TransformNormalToRef(this._forwardReference, this.boardMesh.getWorldMatrix(), this._forwardTemp);
+      this._forwardTemp.y = 0;
+      const len = this._forwardTemp.length();
+      if (len > 0.0001) {
+        this._forwardTemp.scaleInPlace(1 / len);
+        // Negativo = cuesta arriba, Positivo = cuesta abajo, 0 = plano
+        slope = Vector3.Dot(this._lastGroundNormal, this._forwardTemp);
+      }
+    }
+
+    let targetHeight = CAMERA_BASE_HEIGHT_OFFSET;
+    let targetRadius = CAMERA_BASE_RADIUS;
+
+    if (slope < 0) {
+      const t = Math.min(1, Math.abs(slope) / CAMERA_MAX_SLOPE);
+      targetHeight = Scalar.Lerp(CAMERA_BASE_HEIGHT_OFFSET, CAMERA_UPHILL_HEIGHT_OFFSET, t);
+      targetRadius = Scalar.Lerp(CAMERA_BASE_RADIUS, CAMERA_UPHILL_RADIUS, t);
+    } else if (slope > 0) {
+      const t = Math.min(1, slope / CAMERA_MAX_SLOPE);
+      targetHeight = Scalar.Lerp(CAMERA_BASE_HEIGHT_OFFSET, CAMERA_DOWNHILL_HEIGHT_OFFSET, t);
+      targetRadius = Scalar.Lerp(CAMERA_BASE_RADIUS, CAMERA_DOWNHILL_RADIUS, t);
+    }
+
+    const alpha = Math.min(1, dt * CAMERA_SLOPE_LERP_SPEED);
+    cam.heightOffset = Scalar.Lerp(cam.heightOffset, targetHeight, alpha);
+    cam.radius = Scalar.Lerp(cam.radius, targetRadius, alpha);
   }
 
   private _applyHoverForce(): void {
