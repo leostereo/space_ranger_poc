@@ -5,6 +5,8 @@ import { buildLevelUnits } from "../level-builder";
 import type { UnitData, ManagedUnitInstance } from "../unit-builder.types";
 import { calculateParametricEndPosition } from "../builders/parametric-path.builder";
 import { calculateRectangularTunnelEndPosition } from "../builders/parametric-tunnel.builder";
+import { computeCannonSpawnOnPlatform } from "../builders/cannon-platform.builder"
+import { calculateBombTunnelEndPosition, computeCannonSpawnInBombTunnel } from "../builders/bomb-tunnel.builder";
 
 // 1. Configuración págana/lineal del nivel (Metadata)
 export const LEVEL_08_LAYOUT: UnitData[] = [
@@ -16,217 +18,248 @@ export const LEVEL_08_LAYOUT: UnitData[] = [
         enabledDefault: true
     },
     {
-        id: "pp_stunel_curva_bajada",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
+        id: "level08-bomb-tunnel-up",
+        kind: "bomb_tunnel",
+        length: 140,
+        distanceToEnable: 180,
         enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 2,       // Sin bajadas
-            curveRightSegments: 1, // Sin curvas a la derecha
-            curveLeftSegments: 1,  // Sin curvas a la izquierda
-            includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
+        bombTunnelConfig: {
+            defaultSlope: 0.55,
+            segments: [
+                { type: "straight", count: 1 },
+                { type: "up-right", count: 2 },
+                { type: "up-left", count: 2 },
+                { type: "up", count: 2, slope: 0.65 }, // Tramo final bien empinado para acelerar las bombas
+            ],
+            dodgeCount: 3,
+            cannon: {
+                position: "end",
+                placement: "top",
+                can_destroy: true,
+                sphere_size_min: 1,
+                sphere_size_max: 6,
+                emiter_rate: 1.8,
+                forward_force: 40,
+                oscillation_angle: 35,
+                oscillation_speed: 3
+            },
+        },
+    }
 
-        }
-    },
-    {
-        id: "pp_recta_obstaculo_1",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 1,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "pp_recta_obstaculo_2",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 1,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "pp_recta_obstaculoDestruir_1",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 270,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 1   // 1 pared con celda destruible
+    // {
+    //     id: "pp_stunel_curva_bajada",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 2,       // Sin bajadas
+    //         curveRightSegments: 1, // Sin curvas a la derecha
+    //         curveLeftSegments: 1,  // Sin curvas a la izquierda
+    //         includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "bridge_zone_1",
-        kind: "kamikaze_bridge",
-        length: 100,
-        distanceToEnable: 150,
-        enabledDefault: false
-    },
-    {
-        id: "pp_bajada_curva_stunel",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 300,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 0,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 5,       // Sin bajadas
-            curveRightSegments: 2, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
+    //     }
+    // },
+    // {
+    //     id: "pp_recta_obstaculo_1",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 1,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "pt_solo_curva",
-        kind: "parametric_tunnel",
-        length: 250,
-        distanceToEnable: 300,
-        enabledDefault: false,
-        tunnelConfig: {
-            straightSegments: 3,
-            upSegments: 0,
-            downSegments: 0,
-            curveRightSegments: 1,
-            curveLeftSegments: 0,
-            matrixWallGapCount: 0,
-            matrixWallBreakableCount: 0,
-            breakableHitsRequired: 0,
-        }
-    },
-    {
-        id: "pt_recto_obstaculo",
-        kind: "parametric_tunnel",
-        length: 350,
-        distanceToEnable: 400,
-        enabledDefault: false,
-        tunnelConfig: {
-            straightSegments: 10,
-            upSegments: 0,
-            downSegments: 0,
-            curveRightSegments: 0,
-            curveLeftSegments: 0,
-            matrixWallGapCount: 1,
-            matrixWallBreakableCount: 0,
-            breakableHitsRequired: 0,
-        }
-    },
-    {
-        id: "pt_recto_obstaculo2",
-        kind: "parametric_tunnel",
-        length: 350,
-        distanceToEnable: 400,
-        enabledDefault: false,
-        tunnelConfig: {
-            straightSegments: 10,
-            upSegments: 0,
-            downSegments: 0,
-            curveRightSegments: 0,
-            curveLeftSegments: 0,
-            matrixWallGapCount: 1,
-            matrixWallBreakableCount: 0,
-            breakableHitsRequired: 0,
-        }
-    },
-    {
-        id: "shooting_playground_1",
-        kind: "shooting_playground",
-        length: 150,
-        distanceToEnable: 200,
-        enabledDefault: false,
-        playgroundConfig: {
-            width: 50,
-            groupingMin: 10,
-            groupingMax: 25,
-            breakablePercent: 0.25,
-            freeResultingSpace: 0.9,
-            staticDroneCount: 10,
-        }
-    },
-    {
-        id: "pp_curva_subida_corta_stunel",
-        kind: "parametric_path",
-        length: 250, // Largo de referencia
-        distanceToEnable: 300,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 5,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 10,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 5, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 0   // 1 pared con celda destruible
+    //     }
+    // },
+    // {
+    //     id: "pp_recta_obstaculo_2",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 1,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "empty_tunnel1",
-        kind: "empty_tunnel",
-        length: 150,
-        distanceToEnable: 200,
-        enabledDefault: false
-    },
+    //     }
+    // },
+    // {
+    //     id: "pp_recta_obstaculoDestruir_1",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 270,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 1   // 1 pared con celda destruible
+
+    //     }
+    // },
+    // {
+    //     id: "bridge_zone_1",
+    //     kind: "kamikaze_bridge",
+    //     length: 100,
+    //     distanceToEnable: 150,
+    //     enabledDefault: false
+    // },
+    // {
+    //     id: "pp_bajada_curva_stunel",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 300,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 0,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 5,       // Sin bajadas
+    //         curveRightSegments: 2, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
+
+    //     }
+    // },
+    // {
+    //     id: "pt_solo_curva",
+    //     kind: "parametric_tunnel",
+    //     length: 250,
+    //     distanceToEnable: 300,
+    //     enabledDefault: false,
+    //     tunnelConfig: {
+    //         straightSegments: 3,
+    //         upSegments: 0,
+    //         downSegments: 0,
+    //         curveRightSegments: 1,
+    //         curveLeftSegments: 0,
+    //         matrixWallGapCount: 0,
+    //         matrixWallBreakableCount: 0,
+    //         breakableHitsRequired: 0,
+    //     }
+    // },
+    // {
+    //     id: "pt_recto_obstaculo",
+    //     kind: "parametric_tunnel",
+    //     length: 350,
+    //     distanceToEnable: 400,
+    //     enabledDefault: false,
+    //     tunnelConfig: {
+    //         straightSegments: 10,
+    //         upSegments: 0,
+    //         downSegments: 0,
+    //         curveRightSegments: 0,
+    //         curveLeftSegments: 0,
+    //         matrixWallGapCount: 1,
+    //         matrixWallBreakableCount: 0,
+    //         breakableHitsRequired: 0,
+    //     }
+    // },
+    // {
+    //     id: "pt_recto_obstaculo2",
+    //     kind: "parametric_tunnel",
+    //     length: 350,
+    //     distanceToEnable: 400,
+    //     enabledDefault: false,
+    //     tunnelConfig: {
+    //         straightSegments: 10,
+    //         upSegments: 0,
+    //         downSegments: 0,
+    //         curveRightSegments: 0,
+    //         curveLeftSegments: 0,
+    //         matrixWallGapCount: 1,
+    //         matrixWallBreakableCount: 0,
+    //         breakableHitsRequired: 0,
+    //     }
+    // },
+    // {
+    //     id: "shooting_playground_1",
+    //     kind: "shooting_playground",
+    //     length: 150,
+    //     distanceToEnable: 200,
+    //     enabledDefault: false,
+    //     playgroundConfig: {
+    //         width: 50,
+    //         groupingMin: 10,
+    //         groupingMax: 25,
+    //         breakablePercent: 0.25,
+    //         freeResultingSpace: 0.9,
+    //         staticDroneCount: 10,
+    //     }
+    // },
+    // {
+    //     id: "pp_curva_subida_corta_stunel",
+    //     kind: "parametric_path",
+    //     length: 250, // Largo de referencia
+    //     distanceToEnable: 300,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 5,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 10,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 5, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: false,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 0   // 1 pared con celda destruible
+
+    //     }
+    // },
+    // {
+    //     id: "empty_tunnel1",
+    //     kind: "empty_tunnel",
+    //     length: 150,
+    //     distanceToEnable: 200,
+    //     enabledDefault: false
+    // },
     // {
     //     id: "empty_plat_1",
     //     kind: "empty_platform",
@@ -242,36 +275,36 @@ export const LEVEL_08_LAYOUT: UnitData[] = [
     //     distanceToEnable: 60,
     //     enabledDefault: false
     // },
-    {
-        id: "pp_recto_obstaculoDestruir",
-        kind: "parametric_path",
-        length: 450, // Largo de referencia
-        distanceToEnable: 500,
-        enabledDefault: false,
-        parametricConfig: {
-            straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
-            upSegments: 0,         // Sin subidas
-            downSegments: 0,       // Sin bajadas
-            curveRightSegments: 0, // Sin curvas a la derecha
-            curveLeftSegments: 0,  // Sin curvas a la izquierda
-            includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
-            jumpCount: 0,          // 1 valla de salto (verde)
-            dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
-            breakableCount: 0,      // 1 bloque destruible (rojo)
-            unitBoxCount: 0,
-            matrixWallGapCount: 0,        // 1 pared con hueco libre
-            matrixWallBreakableCount: 2   // 1 pared con celda destruible
+    // {
+    //     id: "pp_recto_obstaculoDestruir",
+    //     kind: "parametric_path",
+    //     length: 450, // Largo de referencia
+    //     distanceToEnable: 500,
+    //     enabledDefault: false,
+    //     parametricConfig: {
+    //         straightSegments: 1,   // 4 tramos de 25m = 100 metros totalmente rectos
+    //         upSegments: 0,         // Sin subidas
+    //         downSegments: 0,       // Sin bajadas
+    //         curveRightSegments: 0, // Sin curvas a la derecha
+    //         curveLeftSegments: 0,  // Sin curvas a la izquierda
+    //         includeTunnel: true,  // Sin carcasa de tubo para tener vista despejada
+    //         jumpCount: 0,          // 1 valla de salto (verde)
+    //         dodgeCount: 0,         // 1 pilar central (violeta) + 1 pared lateral (violeta/gris)
+    //         breakableCount: 0,      // 1 bloque destruible (rojo)
+    //         unitBoxCount: 0,
+    //         matrixWallGapCount: 0,        // 1 pared con hueco libre
+    //         matrixWallBreakableCount: 2   // 1 pared con celda destruible
 
-        }
-    },
-    {
-        id: "finish_zone",
-        kind: "finish_platform",
-        length: 40,
-        distanceToEnable: 60,
-        enabledDefault: false,
-        platformConfig: { width: 18 }
-    }
+    //     }
+    // },
+    // {
+    //     id: "finish_zone",
+    //     kind: "finish_platform",
+    //     length: 40,
+    //     distanceToEnable: 60,
+    //     enabledDefault: false,
+    //     platformConfig: { width: 18 }
+    // }
 ];
 
 // 2. Contenedores de Runtime que usará la Strategy (inicialmente vacíos)
@@ -283,6 +316,8 @@ interface Level08PreCalculatedSpawns {
     readonly characterSpawn: Vector3;
     readonly dummyKamikazeDrone: EnemySpawn[];
     readonly staticDrone: EnemySpawn[];
+    readonly bombCannon: EnemySpawn[];
+
 }
 
 const createPreCalculatedSpawns = (): Level08PreCalculatedSpawns => {
@@ -292,6 +327,7 @@ const createPreCalculatedSpawns = (): Level08PreCalculatedSpawns => {
     const sentinelsPerBridge = 10;
     const dummyKamikazeDrone: EnemySpawn[] = [];
     const staticDrone: EnemySpawn[] = [];
+    const bombCannon: EnemySpawn[] = [];
 
     const characterSpawn = new Vector3(0, 1, 10);
 
@@ -389,12 +425,41 @@ const createPreCalculatedSpawns = (): Level08PreCalculatedSpawns => {
             }
         }
 
+        // if (unit.kind === "cannon_platform") {
+        //     bombCannon.push(
+        //         computeCannonSpawnOnPlatform(
+        //             unit.id,
+        //             actualLength,
+        //             currentPos,
+        //             forwardDirection,
+        //             unit.cannonConfig,
+        //         )
+        //     );
+        // }
+
+        if (unit.kind === "bomb_tunnel" && unit.bombTunnelConfig) {
+            const cannonSpawn = computeCannonSpawnInBombTunnel(
+                unit.id,
+                unit.length,
+                currentPos,
+                unit.bombTunnelConfig,
+            );
+            if (cannonSpawn) {
+                bombCannon.push(cannonSpawn);
+            }
+            currentPos = calculateBombTunnelEndPosition(
+                currentPos,
+                unit.length,
+                unit.bombTunnelConfig,
+            );
+            return;
+        }
 
         // Avanzamos el cursor lineal para bloques rectos
         currentPos = currentPos.add(forwardDirection.scale(actualLength));
     });
 
-    return { characterSpawn, dummyKamikazeDrone, staticDrone };
+    return { characterSpawn, dummyKamikazeDrone, staticDrone, bombCannon };
 };
 
 
@@ -471,21 +536,7 @@ export const level08Definition: LevelDefinition = {
             dummyTarget: [],
             staticDrone: PRE_SPAWNS.staticDrone,
             dummyKamikazeDrone: PRE_SPAWNS.dummyKamikazeDrone, // Datos estáticos puros y listos
-
-            bombCannon: [
-                // Cañón indestructible que dispara una sola bomba gigante cuando el jugador se acerca
-                {
-                    position: new Vector3(0, 5, -15),
-                    forward: new Vector3(0, 0, 1),
-                    placement: "top",
-                    can_destroy: true,
-                    sphere_size_min: 1.1,
-                    sphere_size_max: 5.1,
-                    emiter_rate: 1.5,  // cada 1.5seg
-                    forward_force: 26,
-                    oscillation_angle: 30,
-                },
-            ],
+            bombCannon: PRE_SPAWNS.bombCannon,
 
         },
         items: [],

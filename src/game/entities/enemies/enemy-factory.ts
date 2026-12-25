@@ -60,13 +60,12 @@ export function createEnemiesManager(spawns: EnemySpawns, deps: EnemyDeps): Enem
         // 🟢 CORRECCIÓN DE ARRANQUE:
         // Forzamos a que el dron nazca deshabilitado en Babylon si pertenece a un sector de Culling
         const rootNode = (enemy as any).root;
-        if (rootNode && enemy.groupId && enemy.groupId === "bridge_zone_1") {
+        if (rootNode && enemy.groupId) {
           rootNode.setEnabled(false);
 
           const debugCone = (enemy as any).debugConeMesh;
           if (debugCone) debugCone.isVisible = false;
         }
-
         manager.add(enemy);
       });
 

@@ -19,6 +19,8 @@ import {
   buildEmptyPlatform,
   buildFinishPlatform,
 } from "./builders/platform.builder";
+import { buildCannonPlatform } from "./builders/cannon-platform.builder";
+import { buildBombTunnel } from "./builders/bomb-tunnel.builder";
 
 const UNIT_BUILDERS: Record<UnitKind, UnitBuilderFn> = {
   spawn_platform: buildSpawnPlatform,
@@ -29,6 +31,8 @@ const UNIT_BUILDERS: Record<UnitKind, UnitBuilderFn> = {
   shooting_playground: buildShootingPlayground,
   empty_platform: buildEmptyPlatform,
   finish_platform: buildFinishPlatform,
+  cannon_platform: buildCannonPlatform,
+  bomb_tunnel: buildBombTunnel,
 };
 
 export function buildLevelUnits(

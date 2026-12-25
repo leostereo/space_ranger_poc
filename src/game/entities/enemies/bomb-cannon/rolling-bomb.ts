@@ -14,7 +14,9 @@ import { ExplosionFX } from "@/game/utils/explosion-fx";
 const DEFAULT_BOMB_DIAMETER = 0.68;
 const BOMB_LIFETIME_SECONDS = 12.0;
 const BOMB_DAMAGE = 1;
-const MAX_LINEAR_SPEED = 24.0;
+const MAX_LINEAR_SPEED = 36.0;
+const BOMB_GRAVITY_FACTOR = 2.4; // Multiplicador de gravedad para caída pesada
+
 
 export interface RollingBombOptions {
   readonly id: string;
@@ -66,22 +68,23 @@ export class RollingBomb {
     this.material.emissiveColor = new Color3(0.85, 0.25, 0.05);
     this.mesh.material = this.material;
 
-    // La masa escala ligeramente con el diámetro para que las bolas grandes tengan más inercia
-    const mass = Math.max(1.0, 2.5 * (diameter / DEFAULT_BOMB_DIAMETER));
+    const sizeRatio = diameter / DEFAULT_BOMB_DIAMETER;
+    const mass = Math.max(15.0, 45.0 * Math.pow(sizeRatio, 3));
 
     this.aggregate = new PhysicsAggregate(
       this.mesh,
       PhysicsShapeType.SPHERE,
       {
         mass,
-        restitution: 0.62,
-        friction: 0.14,
+        restitution: 0.45, // Rebote medio-alto, con caída rápida por gravityFactor = 2.4
+        friction: 0.58,    // Equilibrio entre rodar y conservar velocidad al rebotar
       },
       options.scene,
     );
 
-    this.aggregate.body.setLinearDamping(0.08);
-    this.aggregate.body.setAngularDamping(0.15);
+    this.aggregate.body.setGravityFactor(BOMB_GRAVITY_FACTOR);
+    this.aggregate.body.setLinearDamping(0.03);  // Menos resistencia al aire al caer
+    this.aggregate.body.setAngularDamping(0.12); // Mantiene inercia de rodado
     this.aggregate.body.setLinearVelocity(options.initialVelocity);
 
     this.onProjectileHitBound = (hit: ProjectileHitPayload) => {
@@ -167,7 +170,7 @@ export class RollingBomb {
   resume(): void {
     if (!this.paused || !this.isAlive) return;
     this.paused = false;
-    this.aggregate.body.setGravityFactor(1);
+    this.aggregate.body.setGravityFactor(BOMB_GRAVITY_FACTOR);
     this.aggregate.body.setLinearVelocity(this.savedLinearVel);
     this.aggregate.body.setAngularVelocity(this.savedAngularVel);
   }
